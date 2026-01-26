@@ -3,1266 +3,1438 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>YouTube Channel Progress Tracker</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <title>24-Hour Schedule Clock</title>
     <style>
-        :root {
-            --bg-color: #0f0f0f;
-            --card-bg: #1f1f1f;
-            --text-color: #f1f1f1;
-            --text-secondary: #aaa;
-            --primary-color: #ff0000;
-            --primary-hover: #cc0000;
-            --success-color: #4CAF50;
-            --danger-color: #ff4444;
-            --border-color: #333;
-            --shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
-            --transition: all 0.3s ease;
-        }
-
-        .light-mode {
-            --bg-color: #f5f5f5;
-            --card-bg: #ffffff;
-            --text-color: #333333;
-            --text-secondary: #666;
-            --primary-color: #ff0000;
-            --primary-hover: #cc0000;
-            --success-color: #2e7d32;
-            --danger-color: #d32f2f;
-            --border-color: #ddd;
-            --shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
-        }
-
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background-color: #0f172a;
+            color: #e2e8f0;
+            padding: 20px;
             transition: background-color 0.3s, color 0.3s;
         }
-
-        body {
-            background-color: var(--bg-color);
-            color: var(--text-color);
-            padding: 20px;
-            max-width: 1000px;
-            margin: 0 auto;
-            min-height: 100vh;
+        
+        body.light-theme {
+            background-color: #f8fafc;
+            color: #1e293b;
         }
-
+        
         .container {
-            display: flex;
-            flex-direction: column;
-            gap: 25px;
-        }
-
-        header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 20px;
-            border-bottom: 2px solid var(--primary-color);
-            margin-bottom: 10px;
-            flex-wrap: wrap;
-            gap: 15px;
-        }
-
-        .header-left {
-            display: flex;
-            align-items: center;
-            gap: 15px;
-        }
-
-        h1 {
-            color: var(--primary-color);
-            font-size: 2.8rem;
-            margin-bottom: 5px;
-        }
-
-        .tagline {
-            color: var(--text-secondary);
-            font-size: 1.1rem;
-        }
-
-        .header-controls {
-            display: flex;
-            gap: 10px;
-        }
-
-        .theme-toggle, .settings-btn {
-            background-color: var(--card-bg);
-            border: 2px solid var(--border-color);
-            color: var(--text-color);
-            padding: 10px 15px;
-            border-radius: 8px;
-            cursor: pointer;
-            font-weight: bold;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            transition: var(--transition);
-        }
-
-        .theme-toggle:hover, .settings-btn:hover {
-            background-color: var(--primary-color);
-            color: white;
-            border-color: var(--primary-color);
-        }
-
-        .progress-container {
-            background-color: var(--card-bg);
-            border-radius: 15px;
-            padding: 25px;
-            box-shadow: var(--shadow);
-        }
-
-        .progress-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 15px;
-            flex-wrap: wrap;
-            gap: 15px;
-        }
-
-        .progress-title {
-            font-size: 1.5rem;
-            color: var(--text-color);
-        }
-
-        .progress-percentage {
-            font-size: 2.2rem;
-            font-weight: bold;
-            color: var(--primary-color);
-        }
-
-        .progress-bar {
-            height: 25px;
-            background-color: var(--border-color);
-            border-radius: 12px;
-            overflow: hidden;
-            margin-bottom: 10px;
-        }
-
-        .progress-fill {
-            height: 100%;
-            background: linear-gradient(to right, var(--primary-color), #ff6b6b);
-            width: 0%;
-            transition: width 0.5s ease-in-out;
-            border-radius: 12px;
-        }
-
-        .progress-stats {
-            display: flex;
-            justify-content: space-between;
-            color: var(--text-secondary);
-            font-size: 0.9rem;
-            flex-wrap: wrap;
-            gap: 10px;
-        }
-
-        .channels-container {
-            background-color: var(--card-bg);
-            border-radius: 15px;
-            padding: 25px;
-            box-shadow: var(--shadow);
-        }
-
-        .channels-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 20px;
-            flex-wrap: wrap;
-            gap: 15px;
-        }
-
-        .channels-title {
-            font-size: 1.5rem;
-            color: var(--text-color);
-        }
-
-        .add-channel-btn {
-            background-color: var(--primary-color);
-            color: white;
-            border: none;
-            padding: 12px 20px;
-            border-radius: 8px;
-            cursor: pointer;
-            font-weight: bold;
-            font-size: 1rem;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            transition: var(--transition);
-        }
-
-        .add-channel-btn:hover {
-            background-color: var(--primary-hover);
-        }
-
-        .channels-list {
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
-        }
-
-        .channel-item {
-            background-color: var(--card-bg);
-            border: 2px solid var(--border-color);
-            border-radius: 10px;
-            padding: 20px;
-            display: flex;
-            flex-direction: column;
-            gap: 15px;
-            transition: var(--transition);
-        }
-
-        .channel-item:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
-        }
-
-        .channel-item.completed {
-            border-color: var(--success-color);
-            background-color: rgba(76, 175, 80, 0.05);
-        }
-
-        .channel-main-info {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 15px;
-        }
-
-        .channel-info {
-            display: flex;
-            align-items: center;
-            gap: 15px;
-            flex: 1;
-        }
-
-        .channel-number {
-            background-color: var(--primary-color);
-            color: white;
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: bold;
-            font-size: 1.2rem;
-            flex-shrink: 0;
-        }
-
-        .channel-details {
-            flex: 1;
-        }
-
-        .channel-name {
-            font-size: 1.3rem;
-            font-weight: 600;
-            margin-bottom: 5px;
-        }
-
-        .channel-videos {
-            color: var(--text-secondary);
-            font-size: 0.9rem;
-            display: flex;
-            align-items: center;
-            gap: 5px;
-        }
-
-        .channel-actions {
-            display: flex;
-            align-items: center;
-            gap: 15px;
-            flex-wrap: wrap;
-        }
-
-        .videos-count {
-            background-color: var(--border-color);
-            padding: 8px 15px;
-            border-radius: 20px;
-            font-weight: bold;
-            color: var(--primary-color);
-            min-width: 90px;
+            max-width: 1200px;
+            width: 100%;
             text-align: center;
         }
-
-        .channel-main-actions {
-            display: flex;
-            gap: 10px;
-        }
-
-        .complete-btn {
-            background-color: transparent;
-            border: 2px solid var(--success-color);
-            color: var(--success-color);
-            padding: 10px 20px;
-            border-radius: 8px;
-            cursor: pointer;
-            font-weight: bold;
-            transition: var(--transition);
-        }
-
-        .complete-btn:hover {
-            background-color: var(--success-color);
-            color: white;
-        }
-
-        .complete-btn.completed {
-            background-color: var(--success-color);
-            color: white;
-        }
-
-        .delete-btn {
-            background-color: transparent;
-            border: 2px solid var(--danger-color);
-            color: var(--danger-color);
-            padding: 10px 15px;
-            border-radius: 8px;
-            cursor: pointer;
-            transition: var(--transition);
-        }
-
-        .delete-btn:hover {
-            background-color: var(--danger-color);
-            color: white;
-        }
-
-        .video-progress-container {
-            padding: 15px;
-            background-color: rgba(0, 0, 0, 0.05);
-            border-radius: 8px;
-            margin-top: 10px;
-        }
-
-        .video-progress-header {
+        
+        header {
+            margin-bottom: 30px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 15px;
-            flex-wrap: wrap;
-            gap: 10px;
         }
-
-        .video-progress-title {
+        
+        .header-content {
+            flex-grow: 1;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(to right, #3b82f6, #8b5cf6);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        
+        .light-theme h1 {
+            background: linear-gradient(to right, #1d4ed8, #7c3aed);
+            -webkit-background-clip: text;
+            background-clip: text;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            color: #94a3b8;
+            margin-bottom: 20px;
+        }
+        
+        .light-theme .subtitle {
+            color: #64748b;
+        }
+        
+        .date-display {
             font-size: 1.1rem;
-            font-weight: 600;
-            color: var(--text-color);
-        }
-
-        .video-progress-stats {
-            color: var(--text-secondary);
-            font-size: 0.9rem;
-        }
-
-        .video-marks {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-            margin-top: 10px;
-        }
-
-        .video-mark {
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            background-color: var(--border-color);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            font-weight: bold;
-            transition: var(--transition);
-            border: 2px solid transparent;
-        }
-
-        .video-mark:hover {
-            transform: scale(1.1);
-        }
-
-        .video-mark.completed {
-            background-color: var(--success-color);
-            color: white;
-        }
-
-        .video-mark.active {
-            border-color: var(--primary-color);
-        }
-
-        .modal {
-            display: none;
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background-color: rgba(0, 0, 0, 0.7);
-            z-index: 1000;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-        }
-
-        .modal-content {
-            background-color: var(--card-bg);
-            padding: 30px;
-            border-radius: 15px;
-            width: 90%;
-            max-width: 500px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
-        }
-
-        .modal-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 20px;
-        }
-
-        .modal-title {
-            font-size: 1.8rem;
-            color: var(--text-color);
-        }
-
-        .close-btn {
-            background: none;
-            border: none;
-            color: var(--text-secondary);
-            font-size: 1.8rem;
-            cursor: pointer;
-            transition: var(--transition);
-        }
-
-        .close-btn:hover {
-            color: var(--text-color);
-        }
-
-        .form-group {
-            margin-bottom: 20px;
-        }
-
-        .form-label {
-            display: block;
-            margin-bottom: 8px;
-            color: var(--text-color);
+            color: #3b82f6;
+            margin-bottom: 10px;
             font-weight: 500;
         }
-
-        .form-input {
-            width: 100%;
-            padding: 12px;
-            border-radius: 8px;
-            border: 1px solid var(--border-color);
-            background-color: var(--card-bg);
-            color: var(--text-color);
-            font-size: 1rem;
+        
+        .light-theme .date-display {
+            color: #1d4ed8;
         }
-
-        .form-input:focus {
-            outline: none;
-            border-color: var(--primary-color);
-        }
-
-        .videos-input-container {
+        
+        .nav-buttons {
             display: flex;
-            align-items: center;
             gap: 10px;
         }
-
-        .videos-input {
-            flex: 1;
-            max-width: 200px;
-        }
-
-        .videos-hint {
-            color: var(--text-secondary);
-            font-size: 0.9rem;
-        }
-
-        .modal-actions {
+        
+        .clock-container {
             display: flex;
-            justify-content: flex-end;
-            gap: 15px;
-            margin-top: 25px;
-        }
-
-        .cancel-btn {
-            background-color: var(--border-color);
-            color: var(--text-color);
-            border: none;
-            padding: 12px 25px;
-            border-radius: 8px;
-            cursor: pointer;
-            font-weight: bold;
-            transition: var(--transition);
-        }
-
-        .cancel-btn:hover {
-            background-color: var(--text-secondary);
-        }
-
-        .save-btn {
-            background-color: var(--primary-color);
-            color: white;
-            border: none;
-            padding: 12px 25px;
-            border-radius: 8px;
-            cursor: pointer;
-            font-weight: bold;
-            transition: var(--transition);
-        }
-
-        .save-btn:hover {
-            background-color: var(--primary-hover);
-        }
-
-        footer {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 20px;
-            color: var(--text-secondary);
-            font-size: 0.9rem;
-            margin-top: 20px;
-            border-top: 1px solid var(--border-color);
             flex-wrap: wrap;
-            gap: 15px;
+            justify-content: center;
+            gap: 40px;
+            margin-bottom: 40px;
         }
-
-        .footer-info {
-            flex: 1;
+        
+        .clock-wrapper {
+            position: relative;
+            width: 400px;
+            height: 400px;
         }
-
-        .refresh-btn {
-            background-color: var(--primary-color);
-            color: white;
-            border: none;
-            padding: 12px 25px;
-            border-radius: 8px;
-            cursor: pointer;
+        
+        #schedule-clock {
+            width: 100%;
+            height: 100%;
+        }
+        
+        .current-time {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            z-index: 10;
+        }
+        
+        .time-display {
+            font-size: 1.8rem;
             font-weight: bold;
+            color: #ffffff;
+            margin-bottom: 5px;
+        }
+        
+        .light-theme .time-display {
+            color: #1e293b;
+        }
+        
+        .current-activity {
+            font-size: 1.2rem;
+            color: #cbd5e1;
+            background-color: rgba(15, 23, 42, 0.7);
+            padding: 5px 10px;
+            border-radius: 20px;
+            display: inline-block;
+        }
+        
+        .light-theme .current-activity {
+            color: #334155;
+            background-color: rgba(248, 250, 252, 0.7);
+        }
+        
+        .legend {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            max-width: 300px;
+        }
+        
+        .legend h3 {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            color: #3b82f6;
+        }
+        
+        .light-theme .legend h3 {
+            color: #1d4ed8;
+        }
+        
+        .legend-items {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            max-height: 300px;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+        
+        .legend-items::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        .legend-items::-webkit-scrollbar-track {
+            background: rgba(30, 41, 59, 0.3);
+            border-radius: 10px;
+        }
+        
+        .legend-items::-webkit-scrollbar-thumb {
+            background: #3b82f6;
+            border-radius: 10px;
+        }
+        
+        .legend-item {
             display: flex;
             align-items: center;
-            gap: 8px;
-            transition: var(--transition);
-        }
-
-        .refresh-btn:hover {
-            background-color: var(--primary-hover);
-        }
-
-        .empty-state {
-            text-align: center;
-            padding: 40px 20px;
-            color: var(--text-secondary);
-        }
-
-        .empty-state i {
-            font-size: 3rem;
-            margin-bottom: 15px;
-            color: var(--border-color);
-        }
-
-        .empty-state h3 {
-            font-size: 1.5rem;
-            margin-bottom: 10px;
-        }
-
-        /* Color options for settings */
-        .color-options {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
             gap: 15px;
-            margin-top: 10px;
+            padding: 12px;
+            background-color: rgba(30, 41, 59, 0.5);
+            border-radius: 10px;
+            transition: transform 0.3s, box-shadow 0.3s;
         }
-
-        .color-option {
-            padding: 15px;
-            border-radius: 8px;
+        
+        .light-theme .legend-item {
+            background-color: rgba(226, 232, 240, 0.7);
+        }
+        
+        .legend-item:hover {
+            transform: translateX(5px);
+        }
+        
+        .color-box {
+            width: 30px;
+            height: 30px;
+            border-radius: 6px;
+            flex-shrink: 0;
             cursor: pointer;
-            text-align: center;
-            border: 2px solid var(--border-color);
-            transition: var(--transition);
         }
-
-        .color-option:hover {
-            transform: scale(1.05);
+        
+        .legend-text {
+            text-align: left;
+            flex-grow: 1;
         }
-
-        .color-option.selected {
-            border-color: var(--text-color);
-            box-shadow: 0 0 0 2px var(--primary-color);
-        }
-
-        .color-preview {
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            margin: 0 auto 10px;
-        }
-
-        .color-name {
+        
+        .activity-name {
             font-weight: bold;
+            font-size: 1.1rem;
+        }
+        
+        .activity-time {
+            font-size: 0.9rem;
+            color: #94a3b8;
+        }
+        
+        .light-theme .activity-time {
+            color: #64748b;
+        }
+        
+        .current-indicator {
+            background-color: #3b82f6;
+            color: white;
+            padding: 2px 10px;
+            border-radius: 10px;
+            font-size: 0.8rem;
+            margin-left: 10px;
+            display: none;
+        }
+        
+        .time-until-next {
+            font-size: 0.9rem;
+            color: #10b981;
+            margin-top: 5px;
+            font-weight: 500;
+        }
+        
+        .light-theme .time-until-next {
+            color: #059669;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        button {
+            background-color: #3b82f6;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        button:hover {
+            background-color: #2563eb;
+        }
+        
+        button.secondary {
+            background-color: #64748b;
+        }
+        
+        button.secondary:hover {
+            background-color: #475569;
+        }
+        
+        /* Settings Page Styles */
+        .settings-page {
+            display: none;
+            width: 100%;
+            max-width: 800px;
+            margin: 0 auto;
+            text-align: left;
+        }
+        
+        .settings-page h2 {
+            font-size: 2rem;
+            margin-bottom: 20px;
+            color: #3b82f6;
+            text-align: center;
+        }
+        
+        .light-theme .settings-page h2 {
+            color: #1d4ed8;
+        }
+        
+        .settings-section {
+            background-color: rgba(30, 41, 59, 0.5);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 25px;
+        }
+        
+        .light-theme .settings-section {
+            background-color: rgba(226, 232, 240, 0.7);
+        }
+        
+        .settings-section h3 {
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+            color: #94a3b8;
+            border-bottom: 1px solid #334155;
+            padding-bottom: 8px;
+        }
+        
+        .light-theme .settings-section h3 {
+            color: #64748b;
+            border-bottom: 1px solid #cbd5e1;
+        }
+        
+        .session-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .session-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            background-color: rgba(15, 23, 42, 0.3);
+            border-radius: 8px;
+        }
+        
+        .light-theme .session-item {
+            background-color: rgba(255, 255, 255, 0.8);
+        }
+        
+        .session-controls {
+            display: flex;
+            gap: 10px;
+            margin-left: auto;
+        }
+        
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            margin-bottom: 15px;
+        }
+        
+        .form-row {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .form-row .form-group {
+            flex: 1;
+        }
+        
+        label {
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: #cbd5e1;
+        }
+        
+        .light-theme label {
+            color: #475569;
+        }
+        
+        input, select {
+            padding: 10px;
+            border-radius: 6px;
+            border: 1px solid #334155;
+            background-color: #1e293b;
+            color: #e2e8f0;
+            font-size: 1rem;
+        }
+        
+        .light-theme input,
+        .light-theme select {
+            border: 1px solid #cbd5e1;
+            background-color: white;
+            color: #1e293b;
+        }
+        
+        input[type="color"] {
+            height: 40px;
+            width: 60px;
+            padding: 2px;
+            cursor: pointer;
+        }
+        
+        .form-actions {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            border-radius: 8px;
+            background-color: #10b981;
+            color: white;
+            font-weight: 500;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            display: none;
+            z-index: 1000;
+            animation: slideIn 0.3s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        
+        .delete-btn {
+            background-color: #ef4444;
+        }
+        
+        .delete-btn:hover {
+            background-color: #dc2626;
+        }
+        
+        .small-btn {
+            padding: 8px 12px;
             font-size: 0.9rem;
         }
-
-        /* Specific color options */
-        .color-red { background-color: #ff0000; }
-        .color-blue { background-color: #4285f4; }
-        .color-green { background-color: #34A853; }
-        .color-purple { background-color: #9c27b0; }
-        .color-orange { background-color: #ff9800; }
-        .color-teal { background-color: #009688; }
-
-        @media (max-width: 768px) {
-            body {
-                padding: 15px;
+        
+        footer {
+            margin-top: 30px;
+            color: #64748b;
+            font-size: 0.9rem;
+            text-align: center;
+        }
+        
+        .light-theme footer {
+            color: #94a3b8;
+        }
+        
+        @media (max-width: 850px) {
+            .clock-container {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .clock-wrapper {
+                width: 350px;
+                height: 350px;
+            }
+            
+            .header {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .nav-buttons {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+        
+        @media (max-width: 500px) {
+            .clock-wrapper {
+                width: 300px;
+                height: 300px;
             }
             
             h1 {
-                font-size: 2.2rem;
+                font-size: 2rem;
             }
             
-            .channel-main-info {
+            .form-row {
                 flex-direction: column;
-                align-items: flex-start;
-            }
-            
-            .channel-actions {
-                width: 100%;
-                justify-content: space-between;
-            }
-            
-            .progress-percentage {
-                font-size: 1.8rem;
-            }
-            
-            .modal-content {
-                padding: 20px;
-            }
-            
-            footer {
-                flex-direction: column;
-                text-align: center;
-            }
-            
-            .header-controls {
-                flex-direction: column;
-                width: 100%;
-                max-width: 200px;
-            }
-            
-            .color-options {
-                grid-template-columns: repeat(2, 1fr);
+                gap: 0;
             }
         }
     </style>
 </head>
-<body class="dark-mode">
+<body>
     <div class="container">
         <header>
-            <div class="header-left">
-                <div>
-                    <h1><i class="fab fa-youtube"></i> Channel Progress Tracker</h1>
-                    <p class="tagline">Track your YouTube video creation progress across multiple channels</p>
-                </div>
+            <div class="header-content">
+                <h1>24-Hour Daily Schedule Clock</h1>
+                <p class="subtitle">Repeating daily schedule with color-coded activities</p>
+                <div class="date-display" id="date-display">Loading date...</div>
             </div>
-            <div class="header-controls">
-                <button class="settings-btn" id="settings-btn">
-                    <i class="fas fa-cog"></i> Settings
-                </button>
-                <button class="theme-toggle" id="theme-toggle">
-                    <i class="fas fa-sun"></i> Light Mode
-                </button>
+            <div class="nav-buttons">
+                <button id="settings-btn">Settings</button>
+                <button id="theme-toggle">Light Mode</button>
             </div>
         </header>
         
-        <div class="progress-container">
-            <div class="progress-header">
-                <h2 class="progress-title">Overall Progress</h2>
-                <div class="progress-percentage">0%</div>
+        <!-- Main Clock Page -->
+        <div id="clock-page">
+            <div class="clock-container">
+                <div class="clock-wrapper">
+                    <canvas id="schedule-clock" width="400" height="400"></canvas>
+                    <div class="current-time">
+                        <div class="time-display" id="current-time">00:00</div>
+                        <div class="current-activity" id="current-activity">Loading...</div>
+                        <div class="time-until-next" id="time-until-next"></div>
+                    </div>
+                </div>
+                
+                <div class="legend">
+                    <h3>Today's Schedule</h3>
+                    <div class="legend-items" id="legend-items">
+                        <!-- Legend items will be generated by JavaScript -->
+                    </div>
+                </div>
             </div>
-            <div class="progress-bar">
-                <div class="progress-fill"></div>
-            </div>
-            <div class="progress-stats">
-                <div class="channels-count">Total Channels: <span id="total-channels">0</span></div>
-                <div class="completed-count">Completed: <span id="completed-channels">0</span></div>
-                <div class="videos-remaining">Videos Completed: <span id="videos-completed">0</span> / <span id="total-videos">0</span></div>
+            
+            <div class="controls">
+                <button id="refresh-btn">Refresh Time</button>
+                <button id="add-session-btn" class="secondary">Add New Session</button>
             </div>
         </div>
         
-        <div class="channels-container">
-            <div class="channels-header">
-                <h2 class="channels-title">Your Channels</h2>
-                <button class="add-channel-btn" id="add-channel-btn">
-                    <i class="fas fa-plus-circle"></i> Add Channel
-                </button>
+        <!-- Settings Page -->
+        <div id="settings-page" class="settings-page">
+            <h2>Schedule Settings</h2>
+            
+            <div class="settings-section">
+                <h3>Manage Daily Sessions</h3>
+                <div class="session-list" id="session-list">
+                    <!-- Sessions will be generated by JavaScript -->
+                </div>
+                
+                <h3>Add New Session</h3>
+                <div id="add-session-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="new-session-name">Session Name</label>
+                            <input type="text" id="new-session-name" placeholder="e.g., Workout">
+                        </div>
+                        <div class="form-group">
+                            <label for="new-session-color">Color</label>
+                            <input type="color" id="new-session-color" value="#3b82f6">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="new-start-hour">Start Time</label>
+                            <div style="display: flex; gap: 5px;">
+                                <select id="new-start-hour">
+                                    <!-- Hours will be populated by JavaScript -->
+                                </select>
+                                <select id="new-start-minute">
+                                    <option value="0">00</option>
+                                    <option value="0.5">30</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="new-end-hour">End Time</label>
+                            <div style="display: flex; gap: 5px;">
+                                <select id="new-end-hour">
+                                    <!-- Hours will be populated by JavaScript -->
+                                </select>
+                                <select id="new-end-minute">
+                                    <option value="0">00</option>
+                                    <option value="0.5">30</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button id="save-session-btn">Add Session</button>
+                        <button id="cancel-session-btn" class="secondary">Cancel</button>
+                    </div>
+                </div>
             </div>
             
-            <div class="channels-list" id="channels-list">
-                <!-- Channels will be dynamically added here -->
-                <div class="empty-state" id="empty-state">
-                    <i class="fas fa-list-alt"></i>
-                    <h3>No channels added yet</h3>
-                    <p>Click the "Add Channel" button to start tracking your YouTube channels</p>
+            <div class="settings-section">
+                <h3>App Settings</h3>
+                <div class="form-group">
+                    <label for="clock-size">Clock Size</label>
+                    <select id="clock-size">
+                        <option value="small">Small (300px)</option>
+                        <option value="medium" selected>Medium (400px)</option>
+                        <option value="large">Large (500px)</option>
+                    </select>
+                </div>
+                
+                <div class="form-actions">
+                    <button id="save-settings-btn">Save All Settings</button>
+                    <button id="back-to-clock-btn" class="secondary">Back to Clock</button>
+                    <button id="reset-settings-btn" class="delete-btn">Reset to Default</button>
                 </div>
             </div>
         </div>
         
         <footer>
-            <div class="footer-info">
-                <p>Your data is stored locally on this device | Made with <i class="fas fa-heart" style="color: var(--primary-color);"></i> for YouTube creators</p>
-            </div>
-            <button class="refresh-btn" id="refresh-btn">
-                <i class="fas fa-redo"></i> Reset Progress
-            </button>
+            <p>This schedule repeats every 24 hours. All changes are automatically saved to your device.</p>
         </footer>
     </div>
-    
-    <!-- Add Channel Modal -->
-    <div class="modal" id="channel-modal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h2 class="modal-title" id="modal-title">Add New Channel</h2>
-                <button class="close-btn" id="close-modal">&times;</button>
-            </div>
-            <form id="channel-form">
-                <div class="form-group">
-                    <label for="channel-name" class="form-label">Channel Name</label>
-                    <input type="text" id="channel-name" class="form-input" placeholder="Enter channel name" required>
-                </div>
-                <div class="form-group">
-                    <label for="videos-count" class="form-label">Number of Videos to Create</label>
-                    <div class="videos-input-container">
-                        <input type="number" id="videos-count" class="form-input videos-input" min="1" max="50" value="1" required>
-                        <div class="videos-hint">Enter any number from 1 to 50</div>
-                    </div>
-                </div>
-                <div class="modal-actions">
-                    <button type="button" class="cancel-btn" id="cancel-modal">Cancel</button>
-                    <button type="submit" class="save-btn" id="save-channel">Add Channel</button>
-                </div>
-            </form>
-        </div>
-    </div>
 
-    <!-- Settings Modal -->
-    <div class="modal" id="settings-modal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h2 class="modal-title">Settings</h2>
-                <button class="close-btn" id="close-settings-modal">&times;</button>
-            </div>
-            <div class="form-group">
-                <label class="form-label">Primary Color Theme</label>
-                <p style="color: var(--text-secondary); margin-bottom: 15px; font-size: 0.9rem;">
-                    Choose a color for progress indicators, buttons, and headings
-                </p>
-                <div class="color-options">
-                    <div class="color-option" data-color="#ff0000" data-color-name="red">
-                        <div class="color-preview color-red"></div>
-                        <div class="color-name">Red</div>
-                    </div>
-                    <div class="color-option" data-color="#4285f4" data-color-name="blue">
-                        <div class="color-preview color-blue"></div>
-                        <div class="color-name">Blue</div>
-                    </div>
-                    <div class="color-option" data-color="#34A853" data-color-name="green">
-                        <div class="color-preview color-green"></div>
-                        <div class="color-name">Green</div>
-                    </div>
-                    <div class="color-option" data-color="#9c27b0" data-color-name="purple">
-                        <div class="color-preview color-purple"></div>
-                        <div class="color-name">Purple</div>
-                    </div>
-                    <div class="color-option" data-color="#ff9800" data-color-name="orange">
-                        <div class="color-preview color-orange"></div>
-                        <div class="color-name">Orange</div>
-                    </div>
-                    <div class="color-option" data-color="#009688" data-color-name="teal">
-                        <div class="color-preview color-teal"></div>
-                        <div class="color-name">Teal</div>
-                    </div>
-                </div>
-            </div>
-            <div class="modal-actions">
-                <button type="button" class="cancel-btn" id="cancel-settings">Cancel</button>
-                <button type="button" class="save-btn" id="save-settings">Save Changes</button>
-            </div>
-        </div>
-    </div>
+    <!-- Notification Element -->
+    <div id="notification" class="notification"></div>
 
     <script>
-        // DOM Elements
-        const addChannelBtn = document.getElementById('add-channel-btn');
-        const channelModal = document.getElementById('channel-modal');
-        const closeModalBtn = document.getElementById('close-modal');
-        const cancelModalBtn = document.getElementById('cancel-modal');
-        const channelForm = document.getElementById('channel-form');
-        const channelsList = document.getElementById('channels-list');
-        const emptyState = document.getElementById('empty-state');
-        const themeToggle = document.getElementById('theme-toggle');
+        // Default schedule data - 24-hour format
+        const defaultSchedule = [
+            { id: 1, name: "ZeroFootball", start: 7, end: 13, color: "#3b82f6" },
+            { id: 2, name: "The Narrator", start: 13, end: 16.5, color: "#10b981" },
+            { id: 3, name: "Azfoot11", start: 16.5, end: 19.5, color: "#8b5cf6" },
+            { id: 4, name: "Break", start: 19.5, end: 21.5, color: "#f59e0b" },
+            { id: 5, name: "Sleep", start: 21.5, end: 0.5, color: "#6366f1" },
+            { id: 6, name: "Upload & Sourcing", start: 1, end: 5, color: "#ec4899" },
+            { id: 7, name: "Sleep", start: 5, end: 7, color: "#6366f1" }
+        ];
+        
+        // App settings
+        const defaultSettings = {
+            theme: 'dark',
+            clockSize: 'medium'
+        };
+        
+        // State management
+        let schedule = [];
+        let settings = {};
+        let nextId = 8;
+        let isEditingSession = false;
+        let editingSessionId = null;
+        let lastCheckedDay = null;
+        
+        // DOM elements
+        const clockCanvas = document.getElementById('schedule-clock');
+        const ctx = clockCanvas.getContext('2d');
+        const currentTimeEl = document.getElementById('current-time');
+        const currentActivityEl = document.getElementById('current-activity');
+        const timeUntilNextEl = document.getElementById('time-until-next');
+        const dateDisplayEl = document.getElementById('date-display');
+        const legendItemsEl = document.getElementById('legend-items');
         const refreshBtn = document.getElementById('refresh-btn');
-        const modalTitle = document.getElementById('modal-title');
-        const saveChannelBtn = document.getElementById('save-channel');
-        
-        // Settings modal elements
+        const themeToggleBtn = document.getElementById('theme-toggle');
         const settingsBtn = document.getElementById('settings-btn');
-        const settingsModal = document.getElementById('settings-modal');
-        const closeSettingsBtn = document.getElementById('close-settings-modal');
-        const cancelSettingsBtn = document.getElementById('cancel-settings');
-        const saveSettingsBtn = document.getElementById('save-settings');
-        const colorOptions = document.querySelectorAll('.color-option');
+        const addSessionBtn = document.getElementById('add-session-btn');
+        const clockPage = document.getElementById('clock-page');
+        const settingsPage = document.getElementById('settings-page');
+        const sessionListEl = document.getElementById('session-list');
+        const backToClockBtn = document.getElementById('back-to-clock-btn');
+        const saveSettingsBtn = document.getElementById('save-settings-btn');
+        const resetSettingsBtn = document.getElementById('reset-settings-btn');
+        const notificationEl = document.getElementById('notification');
         
-        // Progress elements
-        const progressPercentage = document.querySelector('.progress-percentage');
-        const progressFill = document.querySelector('.progress-fill');
-        const totalChannelsEl = document.getElementById('total-channels');
-        const completedChannelsEl = document.getElementById('completed-channels');
-        const videosCompletedEl = document.getElementById('videos-completed');
-        const totalVideosEl = document.getElementById('total-videos');
+        // New session form elements
+        const newSessionName = document.getElementById('new-session-name');
+        const newSessionColor = document.getElementById('new-session-color');
+        const newStartHour = document.getElementById('new-start-hour');
+        const newStartMinute = document.getElementById('new-start-minute');
+        const newEndHour = document.getElementById('new-end-hour');
+        const newEndMinute = document.getElementById('new-end-minute');
+        const saveSessionBtn = document.getElementById('save-session-btn');
+        const cancelSessionBtn = document.getElementById('cancel-session-btn');
+        const clockSizeSelect = document.getElementById('clock-size');
         
-        // State
-        let channels = [];
-        let editingIndex = -1; // -1 means adding new channel, otherwise editing existing
-        let isLightMode = false;
-        let selectedColor = '#ff0000'; // Default color
-        
-        // Initialize app
-        document.addEventListener('DOMContentLoaded', () => {
-            loadChannels();
-            loadTheme();
-            loadColor();
-            updateUI();
-        });
-        
-        // Theme toggle
-        themeToggle.addEventListener('click', () => {
-            isLightMode = !isLightMode;
-            if (isLightMode) {
-                document.body.classList.add('light-mode');
-                document.body.classList.remove('dark-mode');
-                themeToggle.innerHTML = '<i class="fas fa-moon"></i> Dark Mode';
-            } else {
-                document.body.classList.remove('light-mode');
-                document.body.classList.add('dark-mode');
-                themeToggle.innerHTML = '<i class="fas fa-sun"></i> Light Mode';
-            }
-            saveTheme();
-        });
-        
-        // Settings button
-        settingsBtn.addEventListener('click', () => {
-            settingsModal.style.display = 'flex';
-        });
-        
-        closeSettingsBtn.addEventListener('click', () => {
-            settingsModal.style.display = 'none';
-        });
-        
-        cancelSettingsBtn.addEventListener('click', () => {
-            settingsModal.style.display = 'none';
-        });
-        
-        // Color selection
-        colorOptions.forEach(option => {
-            option.addEventListener('click', () => {
-                // Remove selected class from all options
-                colorOptions.forEach(opt => opt.classList.remove('selected'));
-                // Add selected class to clicked option
-                option.classList.add('selected');
-                selectedColor = option.dataset.color;
-            });
-        });
-        
-        // Save settings
-        saveSettingsBtn.addEventListener('click', () => {
-            document.documentElement.style.setProperty('--primary-color', selectedColor);
-            // Calculate a darker version for hover
-            const hoverColor = adjustColor(selectedColor, -30);
-            document.documentElement.style.setProperty('--primary-hover', hoverColor);
-            saveColor();
-            settingsModal.style.display = 'none';
-            showNotification('Color theme updated!');
-            updateUI();
-        });
-        
-        // Modal handlers
-        addChannelBtn.addEventListener('click', () => {
-            editingIndex = -1;
-            document.getElementById('channel-name').value = '';
-            document.getElementById('videos-count').value = '1';
-            modalTitle.textContent = 'Add New Channel';
-            saveChannelBtn.textContent = 'Add Channel';
-            channelModal.style.display = 'flex';
-        });
-        
-        closeModalBtn.addEventListener('click', () => {
-            channelModal.style.display = 'none';
-        });
-        
-        cancelModalBtn.addEventListener('click', () => {
-            channelModal.style.display = 'none';
-        });
-        
-        // Form submission
-        channelForm.addEventListener('submit', (e) => {
-            e.preventDefault();
+        // Initialize the application
+        function init() {
+            loadData();
+            populateTimeSelects();
+            updateDateDisplay();
+            drawClock();
+            updateCurrentActivity();
+            createLegend();
+            updateClock();
+            renderSessionList();
             
-            const channelName = document.getElementById('channel-name').value;
-            let videosCount = parseInt(document.getElementById('videos-count').value);
+            // Update clock every second
+            setInterval(updateClock, 1000);
             
-            // Validate videos count
-            if (videosCount < 1) videosCount = 1;
-            if (videosCount > 50) videosCount = 50;
+            // Check for day change every minute
+            setInterval(checkDayChange, 60000);
             
-            if (editingIndex === -1) {
-                // Add new channel
-                channels.push({
-                    id: Date.now(),
-                    name: channelName,
-                    videosCount: videosCount,
-                    completed: false,
-                    completedVideos: 0,
-                    position: channels.length + 1,
-                    videoProgress: Array(videosCount).fill(false)
-                });
-            } else {
-                // Edit existing channel
-                const oldVideoCount = channels[editingIndex].videosCount;
-                channels[editingIndex].name = channelName;
-                
-                // Handle video progress array when changing video count
-                if (videosCount !== oldVideoCount) {
-                    const newVideoProgress = [];
-                    for (let i = 0; i < videosCount; i++) {
-                        newVideoProgress.push(i < oldVideoCount ? channels[editingIndex].videoProgress[i] : false);
-                    }
-                    channels[editingIndex].videoProgress = newVideoProgress;
-                    channels[editingIndex].videosCount = videosCount;
-                    
-                    // Recalculate completed videos
-                    channels[editingIndex].completedVideos = newVideoProgress.filter(v => v).length;
-                    channels[editingIndex].completed = channels[editingIndex].completedVideos === videosCount;
-                }
-            }
+            // Event listeners
+            refreshBtn.addEventListener('click', updateClock);
+            themeToggleBtn.addEventListener('click', toggleTheme);
+            settingsBtn.addEventListener('click', showSettingsPage);
+            addSessionBtn.addEventListener('click', showAddSessionForm);
+            backToClockBtn.addEventListener('click', showClockPage);
+            saveSettingsBtn.addEventListener('click', saveAllSettings);
+            resetSettingsBtn.addEventListener('click', resetToDefault);
+            saveSessionBtn.addEventListener('click', saveSession);
+            cancelSessionBtn.addEventListener('click', cancelSession);
+            clockSizeSelect.addEventListener('change', updateClockSize);
             
-            saveChannels();
-            updateUI();
-            channelModal.style.display = 'none';
-        });
-        
-        // Refresh/Reset button - FIXED
-        refreshBtn.addEventListener('click', () => {
-            if (confirm('Are you sure you want to reset all video progress to 0%? This will keep all your channels but mark all videos as incomplete.')) {
-                resetAllProgress();
-                showNotification('All progress has been reset to 0%');
-            }
-        });
-        
-        // Functions
-        function resetAllProgress() {
-            channels.forEach(channel => {
-                channel.videoProgress = Array(channel.videosCount).fill(false);
-                channel.completedVideos = 0;
-                channel.completed = false;
-            });
-            saveChannels();
-            updateUI();
+            // Apply initial settings
+            applySettings();
+            
+            // Initialize day tracking
+            lastCheckedDay = new Date().getDate();
         }
         
-        function updateUI() {
-            // Hide/show empty state
-            if (channels.length === 0) {
-                emptyState.style.display = 'block';
+        // Load data from local storage
+        function loadData() {
+            // Load schedule
+            const savedSchedule = localStorage.getItem('scheduleClockSchedule');
+            if (savedSchedule) {
+                schedule = JSON.parse(savedSchedule);
+                // Find the highest ID to continue from
+                nextId = schedule.length > 0 ? Math.max(...schedule.map(s => s.id)) + 1 : 8;
             } else {
-                emptyState.style.display = 'none';
+                schedule = JSON.parse(JSON.stringify(defaultSchedule));
+                saveSchedule();
             }
             
-            // Clear channels list
-            channelsList.innerHTML = '';
+            // Load settings
+            const savedSettings = localStorage.getItem('scheduleClockSettings');
+            if (savedSettings) {
+                settings = JSON.parse(savedSettings);
+            } else {
+                settings = { ...defaultSettings };
+                saveSettings();
+            }
+        }
+        
+        // Save schedule to local storage
+        function saveSchedule() {
+            localStorage.setItem('scheduleClockSchedule', JSON.stringify(schedule));
+            showNotification('Schedule saved!');
+        }
+        
+        // Save settings to local storage
+        function saveSettings() {
+            localStorage.setItem('scheduleClockSettings', JSON.stringify(settings));
+        }
+        
+        // Apply settings to the app
+        function applySettings() {
+            // Apply theme
+            if (settings.theme === 'light') {
+                document.body.classList.add('light-theme');
+                themeToggleBtn.textContent = 'Dark Mode';
+            } else {
+                document.body.classList.remove('light-theme');
+                themeToggleBtn.textContent = 'Light Mode';
+            }
             
-            // Calculate progress
-            const totalChannels = channels.length;
-            const completedChannels = channels.filter(ch => ch.completed).length;
+            // Apply clock size
+            updateClockSize();
+        }
+        
+        // Update clock size based on settings
+        function updateClockSize() {
+            const size = clockSizeSelect.value;
+            let clockSize;
             
-            // Calculate video progress
-            let totalVideos = 0;
-            let completedVideos = 0;
+            switch (size) {
+                case 'small':
+                    clockSize = 300;
+                    break;
+                case 'medium':
+                    clockSize = 400;
+                    break;
+                case 'large':
+                    clockSize = 500;
+                    break;
+                default:
+                    clockSize = 400;
+            }
             
-            channels.forEach(channel => {
-                totalVideos += channel.videosCount;
-                completedVideos += channel.completedVideos;
+            // Update canvas size
+            clockCanvas.width = clockSize;
+            clockCanvas.height = clockSize;
+            
+            // Update wrapper size
+            document.querySelector('.clock-wrapper').style.width = `${clockSize}px`;
+            document.querySelector('.clock-wrapper').style.height = `${clockSize}px`;
+            
+            // Update settings if changed from UI
+            if (settings.clockSize !== size) {
+                settings.clockSize = size;
+                saveSettings();
+            }
+            
+            // Redraw clock
+            drawClock();
+        }
+        
+        // Update date display
+        function updateDateDisplay() {
+            const now = new Date();
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            dateDisplayEl.textContent = now.toLocaleDateString('en-US', options);
+        }
+        
+        // Check if day has changed
+        function checkDayChange() {
+            const currentDay = new Date().getDate();
+            if (currentDay !== lastCheckedDay) {
+                lastCheckedDay = currentDay;
+                updateDateDisplay();
+                // Day has changed, but schedule remains the same (daily repeating)
+                showNotification('New day started! Schedule continues...');
+            }
+        }
+        
+        // Populate time select options
+        function populateTimeSelects() {
+            // Clear existing options
+            newStartHour.innerHTML = '';
+            newEndHour.innerHTML = '';
+            
+            // Add 24-hour options
+            for (let i = 0; i < 24; i++) {
+                const displayHour = i === 0 ? '12' : i > 12 ? i - 12 : i;
+                const ampm = i < 12 ? 'AM' : 'PM';
+                
+                const option1 = document.createElement('option');
+                option1.value = i;
+                option1.textContent = `${displayHour} ${ampm}`;
+                newStartHour.appendChild(option1);
+                
+                const option2 = document.createElement('option');
+                option2.value = i;
+                option2.textContent = `${displayHour} ${ampm}`;
+                newEndHour.appendChild(option2);
+            }
+            
+            // Set default values
+            newStartHour.value = 7;
+            newEndHour.value = 13;
+        }
+        
+        // Draw the schedule clock
+        function drawClock() {
+            const centerX = clockCanvas.width / 2;
+            const centerY = clockCanvas.height / 2;
+            const radius = Math.min(centerX, centerY) - 20;
+            
+            // Clear canvas
+            ctx.clearRect(0, 0, clockCanvas.width, clockCanvas.height);
+            
+            // Draw clock background
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
+            ctx.fillStyle = settings.theme === 'dark' ? '#1e293b' : '#f1f5f9';
+            ctx.fill();
+            
+            // Draw schedule segments for the current day
+            // Schedule repeats every 24 hours
+            schedule.forEach(segment => {
+                drawSegment(segment, centerX, centerY, radius);
             });
             
-            const percentage = totalVideos > 0 ? Math.round((completedVideos / totalVideos) * 100) : 0;
+            // Draw clock markings (hours)
+            drawClockMarkings(centerX, centerY, radius);
             
-            // Update progress UI
-            progressPercentage.textContent = `${percentage}%`;
-            progressFill.style.width = `${percentage}%`;
-            totalChannelsEl.textContent = totalChannels;
-            completedChannelsEl.textContent = completedChannels;
-            videosCompletedEl.textContent = completedVideos;
-            totalVideosEl.textContent = totalVideos;
+            // Draw clock hands
+            drawClockHands(centerX, centerY, radius);
+        }
+        
+        // Draw a schedule segment
+        function drawSegment(segment, centerX, centerY, radius) {
+            const startAngle = timeToAngle(segment.start);
+            const endAngle = timeToAngle(segment.end);
             
-            // Render channels
-            channels.forEach((channel, index) => {
-                const channelItem = document.createElement('div');
-                channelItem.className = `channel-item ${channel.completed ? 'completed' : ''}`;
+            ctx.beginPath();
+            ctx.moveTo(centerX, centerY);
+            ctx.arc(centerX, centerY, radius - 10, startAngle, endAngle);
+            ctx.closePath();
+            
+            // Check if current time is in this segment
+            const currentHour = getCurrentHour();
+            const isActive = isTimeInSegment(currentHour, segment);
+            
+            // Use brighter color for active segment
+            ctx.fillStyle = isActive ? lightenColor(segment.color, 30) : segment.color;
+            ctx.fill();
+            
+            // Add border to active segment
+            if (isActive) {
+                ctx.beginPath();
+                ctx.arc(centerX, centerY, radius - 10, startAngle, endAngle);
+                ctx.lineWidth = 3;
+                ctx.strokeStyle = settings.theme === 'dark' ? '#ffffff' : '#0f172a';
+                ctx.stroke();
+            }
+        }
+        
+        // Convert time (0-24) to angle (radians)
+        function timeToAngle(time) {
+            // Convert to 24-hour format with 0 at the top (12:00)
+            // Subtract 3 hours to make 0:00 (midnight) at the top
+            const adjustedTime = (time + 21) % 24;
+            return (adjustedTime / 24) * 2 * Math.PI - Math.PI/2;
+        }
+        
+        // Draw clock markings (hours)
+        function drawClockMarkings(centerX, centerY, radius) {
+            ctx.font = '16px Arial';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillStyle = settings.theme === 'dark' ? '#cbd5e1' : '#334155';
+            
+            for (let hour = 0; hour < 24; hour++) {
+                const angle = timeToAngle(hour);
+                const x = centerX + (radius - 25) * Math.cos(angle);
+                const y = centerY + (radius - 25) * Math.sin(angle);
                 
-                // Create video marks HTML
-                let videoMarksHTML = '';
-                for (let i = 0; i < channel.videosCount; i++) {
-                    const isCompleted = channel.videoProgress[i] || false;
-                    videoMarksHTML += `
-                        <div class="video-mark ${isCompleted ? 'completed' : ''} ${i === channel.completedVideos ? 'active' : ''}" 
-                             data-channel-id="${channel.id}" data-video-index="${i}">
-                            ${i + 1}
-                        </div>
-                    `;
+                // Draw hour number
+                const displayHour = hour === 0 ? 24 : hour;
+                ctx.fillText(displayHour.toString(), x, y);
+                
+                // Draw hour tick
+                const tickStartX = centerX + (radius - 15) * Math.cos(angle);
+                const tickStartY = centerY + (radius - 15) * Math.sin(angle);
+                const tickEndX = centerX + (radius - 5) * Math.cos(angle);
+                const tickEndY = centerY + (radius - 5) * Math.sin(angle);
+                
+                ctx.beginPath();
+                ctx.moveTo(tickStartX, tickStartY);
+                ctx.lineTo(tickEndX, tickEndY);
+                ctx.lineWidth = 2;
+                ctx.strokeStyle = settings.theme === 'dark' ? '#64748b' : '#94a3b8';
+                ctx.stroke();
+            }
+        }
+        
+        // Draw clock hands
+        function drawClockHands(centerX, centerY, radius) {
+            const now = new Date();
+            const hours = now.getHours();
+            const minutes = now.getMinutes();
+            const seconds = now.getSeconds();
+            
+            // Calculate angles for each hand
+            const hourAngle = timeToAngle(hours + minutes / 60);
+            const minuteAngle = timeToAngle(minutes / 5);
+            const secondAngle = timeToAngle(seconds / (5 * 60));
+            
+            // Draw hour hand
+            drawHand(centerX, centerY, hourAngle, radius * 0.5, 6, '#3b82f6');
+            
+            // Draw minute hand
+            drawHand(centerX, centerY, minuteAngle, radius * 0.7, 4, '#10b981');
+            
+            // Draw second hand
+            drawHand(centerX, centerY, secondAngle, radius * 0.8, 2, '#ef4444');
+            
+            // Draw center circle
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, 8, 0, Math.PI * 2);
+            ctx.fillStyle = settings.theme === 'dark' ? '#0f172a' : '#f8fafc';
+            ctx.fill();
+            
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, 6, 0, Math.PI * 2);
+            ctx.fillStyle = '#ef4444';
+            ctx.fill();
+        }
+        
+        // Draw a clock hand
+        function drawHand(centerX, centerY, angle, length, width, color) {
+            const endX = centerX + length * Math.cos(angle);
+            const endY = centerY + length * Math.sin(angle);
+            
+            ctx.beginPath();
+            ctx.moveTo(centerX, centerY);
+            ctx.lineTo(endX, endY);
+            ctx.lineWidth = width;
+            ctx.strokeStyle = color;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+        }
+        
+        // Get current time in decimal hours
+        function getCurrentHour() {
+            const now = new Date();
+            return now.getHours() + now.getMinutes() / 60;
+        }
+        
+        // Check if a given time is within a schedule segment
+        function isTimeInSegment(time, segment) {
+            // Handle segments that cross midnight
+            if (segment.end < segment.start) {
+                return time >= segment.start || time < segment.end;
+            }
+            return time >= segment.start && time < segment.end;
+        }
+        
+        // Update current time and activity display
+        function updateCurrentActivity() {
+            const currentHour = getCurrentHour();
+            const now = new Date();
+            let currentActivity = "Free Time";
+            let currentColor = "#64748b";
+            let nextActivity = null;
+            let timeUntilNext = null;
+            
+            // Find the current activity
+            for (const segment of schedule) {
+                if (isTimeInSegment(currentHour, segment)) {
+                    currentActivity = segment.name;
+                    currentColor = segment.color;
+                    
+                    // Calculate time until this segment ends
+                    const segmentEndTime = segment.end < segment.start ? segment.end + 24 : segment.end;
+                    const currentTime24 = currentHour < segment.start ? currentHour + 24 : currentHour;
+                    const minutesUntilEnd = (segmentEndTime - currentTime24) * 60;
+                    
+                    if (minutesUntilEnd > 0) {
+                        const hours = Math.floor(minutesUntilEnd / 60);
+                        const minutes = Math.floor(minutesUntilEnd % 60);
+                        timeUntilNext = `${hours > 0 ? hours + 'h ' : ''}${minutes}m until ${segment.name} ends`;
+                    }
+                    break;
                 }
+            }
+            
+            // Find next activity if current activity is ending soon
+            if (!timeUntilNext || parseInt(timeUntilNext) < 30) {
+                // Find the next segment in the schedule
+                const sortedSchedule = [...schedule].sort((a, b) => {
+                    const aStart = a.start < currentHour ? a.start + 24 : a.start;
+                    const bStart = b.start < currentHour ? b.start + 24 : b.start;
+                    return aStart - bStart;
+                });
                 
-                channelItem.innerHTML = `
-                    <div class="channel-main-info">
-                        <div class="channel-info">
-                            <div class="channel-number">${index + 1}</div>
-                            <div class="channel-details">
-                                <div class="channel-name">${channel.name}</div>
-                                <div class="channel-videos">
-                                    <i class="fas fa-video"></i>
-                                    <span>${channel.videosCount} video${channel.videosCount !== 1 ? 's' : ''} to create</span>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="channel-actions">
-                            <div class="videos-count">${channel.completedVideos}/${channel.videosCount} done</div>
-                            <div class="channel-main-actions">
-                                <button class="complete-btn ${channel.completed ? 'completed' : ''}" data-id="${channel.id}">
-                                    ${channel.completed ? '<i class="fas fa-check"></i> Completed' : 'Mark All Complete'}
-                                </button>
-                                <button class="delete-btn" data-id="${channel.id}">
-                                    <i class="fas fa-trash"></i>
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="video-progress-container">
-                        <div class="video-progress-header">
-                            <div class="video-progress-title">Video Progress</div>
-                            <div class="video-progress-stats">
-                                ${channel.completedVideos} of ${channel.videosCount} videos completed
-                                ${channel.completedVideos > 0 ? `(${Math.round((channel.completedVideos / channel.videosCount) * 100)}%)` : ''}
-                            </div>
-                        </div>
-                        <div class="video-marks">
-                            ${videoMarksHTML}
-                        </div>
-                    </div>
+                if (sortedSchedule.length > 0) {
+                    const nextSegment = sortedSchedule[0];
+                    const nextStartTime = nextSegment.start < currentHour ? nextSegment.start + 24 : nextSegment.start;
+                    const minutesUntilNext = (nextStartTime - currentHour) * 60;
+                    
+                    if (minutesUntilNext > 0) {
+                        const hours = Math.floor(minutesUntilNext / 60);
+                        const minutes = Math.floor(minutesUntilNext % 60);
+                        timeUntilNext = `${hours > 0 ? hours + 'h ' : ''}${minutes}m until ${nextSegment.name} starts`;
+                    }
+                }
+            }
+            
+            // Format current time
+            const timeString = now.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit', second:'2-digit'});
+            
+            // Update displays
+            currentTimeEl.textContent = timeString;
+            currentActivityEl.textContent = currentActivity;
+            currentActivityEl.style.backgroundColor = currentColor;
+            timeUntilNextEl.textContent = timeUntilNext || '';
+            
+            // Update legend to highlight current activity
+            updateLegendHighlight(currentActivity);
+        }
+        
+        // Create the schedule legend
+        function createLegend() {
+            legendItemsEl.innerHTML = '';
+            
+            // Sort schedule by start time
+            const sortedSchedule = [...schedule].sort((a, b) => a.start - b.start);
+            
+            sortedSchedule.forEach(segment => {
+                const legendItem = document.createElement('div');
+                legendItem.className = 'legend-item';
+                legendItem.dataset.activity = segment.name;
+                
+                const colorBox = document.createElement('div');
+                colorBox.className = 'color-box';
+                colorBox.style.backgroundColor = segment.color;
+                colorBox.title = 'Click to edit color';
+                colorBox.addEventListener('click', () => editSessionColor(segment.id));
+                
+                const legendText = document.createElement('div');
+                legendText.className = 'legend-text';
+                
+                const activityName = document.createElement('div');
+                activityName.className = 'activity-name';
+                activityName.textContent = segment.name;
+                
+                const activityTime = document.createElement('div');
+                activityTime.className = 'activity-time';
+                
+                // Format time for display
+                activityTime.textContent = `${formatTime(segment.start)} - ${formatTime(segment.end)}`;
+                
+                const currentIndicator = document.createElement('span');
+                currentIndicator.className = 'current-indicator';
+                currentIndicator.textContent = 'Current';
+                currentIndicator.id = `indicator-${segment.name.replace(/\s+/g, '-')}`;
+                
+                legendText.appendChild(activityName);
+                legendText.appendChild(activityTime);
+                legendItem.appendChild(colorBox);
+                legendItem.appendChild(legendText);
+                legendItem.appendChild(currentIndicator);
+                
+                legendItemsEl.appendChild(legendItem);
+            });
+        }
+        
+        // Format time for display
+        function formatTime(time) {
+            const hour = Math.floor(time);
+            const minute = time % 1 === 0.5 ? "30" : "00";
+            const period = hour < 12 ? "AM" : "PM";
+            const displayHour = hour === 0 ? 12 : hour > 12 ? hour - 12 : hour;
+            return `${displayHour}:${minute} ${period}`;
+        }
+        
+        // Update legend to highlight current activity
+        function updateLegendHighlight(currentActivity) {
+            // Remove highlight from all items
+            document.querySelectorAll('.legend-item').forEach(item => {
+                item.style.boxShadow = 'none';
+                const indicator = item.querySelector('.current-indicator');
+                if (indicator) indicator.style.display = 'none';
+            });
+            
+            // Highlight current activity
+            const currentItem = document.querySelector(`.legend-item[data-activity="${currentActivity}"]`);
+            if (currentItem) {
+                currentItem.style.boxShadow = `0 0 0 2px ${settings.theme === 'dark' ? '#3b82f6' : '#1d4ed8'}`;
+                const indicator = currentItem.querySelector('.current-indicator');
+                if (indicator) indicator.style.display = 'inline-block';
+            }
+        }
+        
+        // Update the entire clock
+        function updateClock() {
+            updateCurrentActivity();
+            drawClock();
+            checkDayChange();
+        }
+        
+        // Toggle between light and dark theme
+        function toggleTheme() {
+            if (settings.theme === 'dark') {
+                settings.theme = 'light';
+                document.body.classList.add('light-theme');
+                themeToggleBtn.textContent = 'Dark Mode';
+            } else {
+                settings.theme = 'dark';
+                document.body.classList.remove('light-theme');
+                themeToggleBtn.textContent = 'Light Mode';
+            }
+            
+            saveSettings();
+            drawClock();
+            updateCurrentActivity();
+        }
+        
+        // Show settings page
+        function showSettingsPage() {
+            clockPage.style.display = 'none';
+            settingsPage.style.display = 'block';
+            renderSessionList();
+            
+            // Update clock size select to match current setting
+            clockSizeSelect.value = settings.clockSize || 'medium';
+        }
+        
+        // Show clock page
+        function showClockPage() {
+            clockPage.style.display = 'block';
+            settingsPage.style.display = 'none';
+            resetAddSessionForm();
+        }
+        
+        // Show add session form
+        function showAddSessionForm() {
+            showSettingsPage();
+            // Scroll to the form
+            document.getElementById('add-session-form').scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        // Render session list in settings
+        function renderSessionList() {
+            sessionListEl.innerHTML = '';
+            
+            if (schedule.length === 0) {
+                sessionListEl.innerHTML = '<p style="text-align: center; color: #94a3b8;">No sessions added yet.</p>';
+                return;
+            }
+            
+            // Sort by start time
+            schedule.sort((a, b) => a.start - b.start).forEach(session => {
+                const sessionItem = document.createElement('div');
+                sessionItem.className = 'session-item';
+                sessionItem.dataset.id = session.id;
+                
+                const colorBox = document.createElement('div');
+                colorBox.className = 'color-box';
+                colorBox.style.backgroundColor = session.color;
+                
+                const sessionInfo = document.createElement('div');
+                sessionInfo.innerHTML = `
+                    <div style="font-weight: bold;">${session.name}</div>
+                    <div style="font-size: 0.9rem; color: #94a3b8;">${formatTime(session.start)} - ${formatTime(session.end)}</div>
                 `;
                 
-                channelsList.appendChild(channelItem);
-            });
-            
-            // Add event listeners to buttons
-            document.querySelectorAll('.complete-btn').forEach(btn => {
-                btn.addEventListener('click', function() {
-                    const id = parseInt(this.dataset.id);
-                    toggleChannelComplete(id);
-                });
-            });
-            
-            document.querySelectorAll('.delete-btn').forEach(btn => {
-                btn.addEventListener('click', function() {
-                    const id = parseInt(this.dataset.id);
-                    deleteChannel(id);
-                });
-            });
-            
-            // Add event listeners to video marks
-            document.querySelectorAll('.video-mark').forEach(mark => {
-                mark.addEventListener('click', function() {
-                    const channelId = parseInt(this.dataset.channelId);
-                    const videoIndex = parseInt(this.dataset.videoIndex);
-                    toggleVideoComplete(channelId, videoIndex);
-                });
+                const sessionControls = document.createElement('div');
+                sessionControls.className = 'session-controls';
+                
+                const editBtn = document.createElement('button');
+                editBtn.className = 'small-btn';
+                editBtn.textContent = 'Edit';
+                editBtn.addEventListener('click', () => editSession(session.id));
+                
+                const deleteBtn = document.createElement('button');
+                deleteBtn.className = 'small-btn delete-btn';
+                deleteBtn.textContent = 'Delete';
+                deleteBtn.addEventListener('click', () => deleteSession(session.id));
+                
+                sessionControls.appendChild(editBtn);
+                sessionControls.appendChild(deleteBtn);
+                
+                sessionItem.appendChild(colorBox);
+                sessionItem.appendChild(sessionInfo);
+                sessionItem.appendChild(sessionControls);
+                
+                sessionListEl.appendChild(sessionItem);
             });
         }
         
-        function toggleVideoComplete(channelId, videoIndex) {
-            const channelIndex = channels.findIndex(ch => ch.id === channelId);
-            if (channelIndex !== -1) {
-                // Toggle the specific video
-                channels[channelIndex].videoProgress[videoIndex] = !channels[channelIndex].videoProgress[videoIndex];
-                
-                // Recalculate completed videos for this channel
-                channels[channelIndex].completedVideos = channels[channelIndex].videoProgress.filter(v => v).length;
-                
-                // Update channel completion status
-                channels[channelIndex].completed = channels[channelIndex].completedVideos === channels[channelIndex].videosCount;
-                
-                saveChannels();
-                updateUI();
+        // Edit a session
+        function editSession(id) {
+            const session = schedule.find(s => s.id === id);
+            if (!session) return;
+            
+            isEditingSession = true;
+            editingSessionId = id;
+            
+            // Fill form with session data
+            newSessionName.value = session.name;
+            newSessionColor.value = session.color;
+            
+            const startHour = Math.floor(session.start);
+            const startMinute = session.start % 1 === 0.5 ? 0.5 : 0;
+            newStartHour.value = startHour;
+            newStartMinute.value = startMinute;
+            
+            const endHour = Math.floor(session.end);
+            const endMinute = session.end % 1 === 0.5 ? 0.5 : 0;
+            newEndHour.value = endHour;
+            newEndMinute.value = endMinute;
+            
+            // Update button text
+            saveSessionBtn.textContent = 'Update Session';
+            
+            // Scroll to form
+            document.getElementById('add-session-form').scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        // Edit session color from legend
+        function editSessionColor(id) {
+            const session = schedule.find(s => s.id === id);
+            if (!session) return;
+            
+            // Show color picker
+            const newColor = prompt('Enter a new color (hex code):', session.color);
+            if (newColor && /^#[0-9A-F]{6}$/i.test(newColor)) {
+                session.color = newColor;
+                saveSchedule();
+                drawClock();
+                createLegend();
+                updateCurrentActivity();
+                showNotification('Color updated!');
+            } else if (newColor) {
+                alert('Please enter a valid hex color code (e.g., #3b82f6)');
             }
         }
         
-        function toggleChannelComplete(id) {
-            const channelIndex = channels.findIndex(ch => ch.id === id);
-            if (channelIndex !== -1) {
-                // Toggle all videos for this channel
-                const allComplete = channels[channelIndex].completed;
-                
-                if (allComplete) {
-                    // Mark all as incomplete
-                    channels[channelIndex].videoProgress = channels[channelIndex].videoProgress.map(() => false);
-                    channels[channelIndex].completedVideos = 0;
-                } else {
-                    // Mark all as complete
-                    channels[channelIndex].videoProgress = channels[channelIndex].videoProgress.map(() => true);
-                    channels[channelIndex].completedVideos = channels[channelIndex].videosCount;
+        // Delete a session
+        function deleteSession(id) {
+            if (confirm('Are you sure you want to delete this session?')) {
+                schedule = schedule.filter(s => s.id !== id);
+                saveSchedule();
+                drawClock();
+                createLegend();
+                updateCurrentActivity();
+                renderSessionList();
+                showNotification('Session deleted!');
+            }
+        }
+        
+        // Save a new or edited session
+        function saveSession() {
+            // Get form values
+            const name = newSessionName.value.trim();
+            const color = newSessionColor.value;
+            const startHour = parseInt(newStartHour.value);
+            const startMinute = parseFloat(newStartMinute.value);
+            const endHour = parseInt(newEndHour.value);
+            const endMinute = parseFloat(newEndMinute.value);
+            
+            const startTime = startHour + startMinute;
+            const endTime = endHour + endMinute;
+            
+            // Validate
+            if (!name) {
+                alert('Please enter a session name');
+                return;
+            }
+            
+            if (startTime === endTime) {
+                alert('Start time and end time cannot be the same');
+                return;
+            }
+            
+            if (isEditingSession) {
+                // Update existing session
+                const sessionIndex = schedule.findIndex(s => s.id === editingSessionId);
+                if (sessionIndex !== -1) {
+                    schedule[sessionIndex] = {
+                        ...schedule[sessionIndex],
+                        name,
+                        color,
+                        start: startTime,
+                        end: endTime
+                    };
                 }
+                isEditingSession = false;
+                editingSessionId = null;
+                saveSessionBtn.textContent = 'Add Session';
+            } else {
+                // Add new session
+                const newSession = {
+                    id: nextId++,
+                    name,
+                    color,
+                    start: startTime,
+                    end: endTime
+                };
+                schedule.push(newSession);
+            }
+            
+            // Save and update UI
+            saveSchedule();
+            drawClock();
+            createLegend();
+            updateCurrentActivity();
+            renderSessionList();
+            resetAddSessionForm();
+            
+            showNotification(isEditingSession ? 'Session updated!' : 'Session added!');
+        }
+        
+        // Cancel session editing/adding
+        function cancelSession() {
+            resetAddSessionForm();
+        }
+        
+        // Reset add session form
+        function resetAddSessionForm() {
+            newSessionName.value = '';
+            newSessionColor.value = '#3b82f6';
+            newStartHour.value = 7;
+            newStartMinute.value = 0;
+            newEndHour.value = 13;
+            newEndMinute.value = 0;
+            
+            isEditingSession = false;
+            editingSessionId = null;
+            saveSessionBtn.textContent = 'Add Session';
+        }
+        
+        // Save all settings
+        function saveAllSettings() {
+            settings.clockSize = clockSizeSelect.value;
+            saveSettings();
+            applySettings();
+            showNotification('Settings saved!');
+        }
+        
+        // Reset to default settings
+        function resetToDefault() {
+            if (confirm('Are you sure you want to reset to default settings? This will delete all your custom sessions and settings.')) {
+                localStorage.removeItem('scheduleClockSchedule');
+                localStorage.removeItem('scheduleClockSettings');
                 
-                channels[channelIndex].completed = !allComplete;
-                saveChannels();
-                updateUI();
+                schedule = JSON.parse(JSON.stringify(defaultSchedule));
+                settings = { ...defaultSettings };
+                nextId = 8;
+                
+                saveSchedule();
+                saveSettings();
+                applySettings();
+                
+                drawClock();
+                createLegend();
+                updateCurrentActivity();
+                renderSessionList();
+                resetAddSessionForm();
+                
+                showNotification('Reset to default settings!');
             }
         }
         
-        function deleteChannel(id) {
-            if (confirm('Are you sure you want to delete this channel?')) {
-                channels = channels.filter(ch => ch.id !== id);
-                // Reorder positions
-                channels.forEach((ch, index) => {
-                    ch.position = index + 1;
-                });
-                saveChannels();
-                updateUI();
-                showNotification('Channel deleted successfully');
-            }
-        }
-        
-        // Color utility function
-        function adjustColor(color, amount) {
-            // Remove the hash if present
-            color = color.replace('#', '');
-            
-            // Parse the color components
-            let r = parseInt(color.substr(0, 2), 16);
-            let g = parseInt(color.substr(2, 2), 16);
-            let b = parseInt(color.substr(4, 2), 16);
-            
-            // Adjust the color
-            r = Math.max(0, Math.min(255, r + amount));
-            g = Math.max(0, Math.min(255, g + amount));
-            b = Math.max(0, Math.min(255, b + amount));
-            
-            // Convert back to hex
-            const newColor = `#${((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1)}`;
-            return newColor;
-        }
-        
+        // Show notification
         function showNotification(message) {
-            // Create notification element
-            const notification = document.createElement('div');
-            notification.style.cssText = `
-                position: fixed;
-                top: 20px;
-                right: 20px;
-                background-color: var(--success-color);
-                color: white;
-                padding: 15px 25px;
-                border-radius: 8px;
-                box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
-                z-index: 10000;
-                font-weight: bold;
-                animation: slideIn 0.3s ease, fadeOut 0.3s ease 2s forwards;
-            `;
+            notificationEl.textContent = message;
+            notificationEl.style.display = 'block';
             
-            // Add animation styles
-            const style = document.createElement('style');
-            style.textContent = `
-                @keyframes slideIn {
-                    from { transform: translateX(100%); opacity: 0; }
-                    to { transform: translateX(0); opacity: 1; }
-                }
-                @keyframes fadeOut {
-                    from { opacity: 1; }
-                    to { opacity: 0; }
-                }
-            `;
-            document.head.appendChild(style);
-            
-            notification.textContent = message;
-            document.body.appendChild(notification);
-            
-            // Remove notification after animation
             setTimeout(() => {
-                if (notification.parentNode) {
-                    notification.parentNode.removeChild(notification);
-                }
-                if (style.parentNode) {
-                    style.parentNode.removeChild(style);
-                }
-            }, 2300);
+                notificationEl.style.display = 'none';
+            }, 3000);
         }
         
-        // Local storage functions
-        function saveChannels() {
-            localStorage.setItem('youtubeChannels', JSON.stringify(channels));
+        // Lighten a color
+        function lightenColor(color, percent) {
+            const num = parseInt(color.slice(1), 16);
+            const amt = Math.round(2.55 * percent);
+            const R = (num >> 16) + amt;
+            const G = (num >> 8 & 0x00FF) + amt;
+            const B = (num & 0x0000FF) + amt;
+            
+            return `#${(
+                0x1000000 +
+                (R < 255 ? (R < 1 ? 0 : R) : 255) * 0x10000 +
+                (G < 255 ? (G < 1 ? 0 : G) : 255) * 0x100 +
+                (B < 255 ? (B < 1 ? 0 : B) : 255)
+            )
+                .toString(16)
+                .slice(1)}`;
         }
         
-        function loadChannels() {
-            const savedChannels = localStorage.getItem('youtubeChannels');
-            if (savedChannels) {
-                channels = JSON.parse(savedChannels);
-            }
-        }
-        
-        function saveTheme() {
-            localStorage.setItem('youtubeTrackerTheme', isLightMode ? 'light' : 'dark');
-        }
-        
-        function loadTheme() {
-            const savedTheme = localStorage.getItem('youtubeTrackerTheme');
-            if (savedTheme) {
-                isLightMode = savedTheme === 'light';
-                if (isLightMode) {
-                    document.body.classList.add('light-mode');
-                    document.body.classList.remove('dark-mode');
-                    themeToggle.innerHTML = '<i class="fas fa-moon"></i> Dark Mode';
-                } else {
-                    document.body.classList.remove('light-mode');
-                    document.body.classList.add('dark-mode');
-                    themeToggle.innerHTML = '<i class="fas fa-sun"></i> Light Mode';
-                }
-            }
-        }
-        
-        function saveColor() {
-            localStorage.setItem('youtubeTrackerColor', selectedColor);
-        }
-        
-        function loadColor() {
-            const savedColor = localStorage.getItem('youtubeTrackerColor');
-            if (savedColor) {
-                selectedColor = savedColor;
-                document.documentElement.style.setProperty('--primary-color', selectedColor);
-                const hoverColor = adjustColor(selectedColor, -30);
-                document.documentElement.style.setProperty('--primary-hover', hoverColor);
-                
-                // Update selected color in settings modal
-                colorOptions.forEach(option => {
-                    if (option.dataset.color === selectedColor) {
-                        option.classList.add('selected');
-                    }
-                });
-            }
-        }
+        // Initialize the app when page loads
+        window.addEventListener('load', init);
     </script>
 </body>
 </html>
