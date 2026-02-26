@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>24-Hour Schedule Clock</title>
+    <title>24‑hour schedule – my daily routine</title>
     <style>
         * {
             margin: 0;
@@ -617,15 +617,30 @@
     <div id="notification" class="notification"></div>
 
     <script>
-        // Default schedule data - 24-hour format
+        // ----- PERMANENT DEFAULT SCHEDULE (24h repeating, according to your request) -----
+        // 9:00 to 13:00 = sleep  (9am–1pm)
+        // 1:00 to 2:00 = videos upload (1am–2am)
+        // 2:00 to 3:00 = football highlights & source
+        // 3:00 to 4:00 = shorts sourcing
+        // 4:00 to 9:00 = Zack 99 edits
+        // 9:00 to 10:00 = break
+        // 10:00 to 12:00 = shorts editing
+        // 12:00 to 13:00 = ZACK (narrator)   (12pm–1pm)
+        // 13:00 to 14:00 = zack edits         (1pm–3pm)
+        // 15:00 to 21:00 = free time          (3pm–9pm)
+        // note: times are in decimal hours, 0 = midnight, 13 = 1pm, etc.
+        
         const defaultSchedule = [
-            { id: 1, name: "ZeroFootball", start: 7, end: 13, color: "#3b82f6" },
-            { id: 2, name: "The Narrator", start: 13, end: 16.5, color: "#10b981" },
-            { id: 3, name: "Azfoot11", start: 16.5, end: 19.5, color: "#8b5cf6" },
-            { id: 4, name: "Break", start: 19.5, end: 21.5, color: "#f59e0b" },
-            { id: 5, name: "Sleep", start: 21.5, end: 0.5, color: "#6366f1" },
-            { id: 6, name: "Upload & Sourcing", start: 1, end: 5, color: "#ec4899" },
-            { id: 7, name: "Sleep", start: 5, end: 7, color: "#6366f1" }
+            { id: 1, name: "Sleep", start: 9, end: 13, color: "#6366f1" },              // 9am–1pm
+            { id: 2, name: "videos upload", start: 1, end: 2, color: "#ec4899" },       // 1am–2am
+            { id: 3, name: "football highlights & source", start: 2, end: 3, color: "#f59e0b" }, // 2am–3am
+            { id: 4, name: "shorts sourcing", start: 3, end: 4, color: "#10b981" },      // 3am–4am
+            { id: 5, name: "Zack 99 edits", start: 4, end: 9, color: "#8b5cf6" },        // 4am–9am
+            { id: 6, name: "break", start: 9, end: 10, color: "#3b82f6" },               // 9am–10am
+            { id: 7, name: "shorts editing", start: 10, end: 12, color: "#f43f5e" },     // 10am–12pm
+            { id: 8, name: "ZACK (narrator)", start: 12, end: 13, color: "#14b8a6" },    // 12pm–1pm
+            { id: 9, name: "zack edits", start: 13, end: 15, color: "#a855f7" },         // 1pm–2pm
+            { id: 10, name: "free time", start: 15, end: 21, color: "#64748b" }          // 3pm–9pm
         ];
         
         // App settings
@@ -637,7 +652,7 @@
         // State management
         let schedule = [];
         let settings = {};
-        let nextId = 8;
+        let nextId = 11;   // because last id used is 10 (free time)
         let isEditingSession = false;
         let editingSessionId = null;
         let lastCheckedDay = null;
@@ -709,15 +724,16 @@
             lastCheckedDay = new Date().getDate();
         }
         
-        // Load data from local storage
+        // Load data from local storage, but if nothing stored, use the permanent defaultSchedule
         function loadData() {
             // Load schedule
             const savedSchedule = localStorage.getItem('scheduleClockSchedule');
             if (savedSchedule) {
                 schedule = JSON.parse(savedSchedule);
                 // Find the highest ID to continue from
-                nextId = schedule.length > 0 ? Math.max(...schedule.map(s => s.id)) + 1 : 8;
+                nextId = schedule.length > 0 ? Math.max(...schedule.map(s => s.id)) + 1 : 11;
             } else {
+                // Use the permanent default schedule (your requested times)
                 schedule = JSON.parse(JSON.stringify(defaultSchedule));
                 saveSchedule();
             }
@@ -836,8 +852,8 @@
             }
             
             // Set default values
-            newStartHour.value = 7;
-            newEndHour.value = 13;
+            newStartHour.value = 9;
+            newEndHour.value = 10;
         }
         
         // Draw the schedule clock
@@ -1363,9 +1379,9 @@
         function resetAddSessionForm() {
             newSessionName.value = '';
             newSessionColor.value = '#3b82f6';
-            newStartHour.value = 7;
+            newStartHour.value = 9;
             newStartMinute.value = 0;
-            newEndHour.value = 13;
+            newEndHour.value = 10;
             newEndMinute.value = 0;
             
             isEditingSession = false;
@@ -1381,15 +1397,12 @@
             showNotification('Settings saved!');
         }
         
-        // Reset to default settings
+        // Reset to default settings (YOUR permanent schedule)
         function resetToDefault() {
-            if (confirm('Are you sure you want to reset to default settings? This will delete all your custom sessions and settings.')) {
-                localStorage.removeItem('scheduleClockSchedule');
-                localStorage.removeItem('scheduleClockSettings');
-                
+            if (confirm('Reset to original schedule? This will restore your predefined routine and discard any custom changes.')) {
                 schedule = JSON.parse(JSON.stringify(defaultSchedule));
                 settings = { ...defaultSettings };
-                nextId = 8;
+                nextId = 11;
                 
                 saveSchedule();
                 saveSettings();
@@ -1401,7 +1414,7 @@
                 renderSessionList();
                 resetAddSessionForm();
                 
-                showNotification('Reset to default settings!');
+                showNotification('Reset to your permanent schedule!');
             }
         }
         
