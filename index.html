@@ -617,7 +617,7 @@
             <h3>Channels & weekly targets</h3>
             <table class="settings-table">
                 <thead>
-                    <tr><th>Channel name</th><th>Type</th><th>Videos / week</th></tr>
+                    <tr><th>Channel name</th><th>Type</th><th>Minimum / week</th><th>Maximum / week</th></tr>
                 </thead>
                 <tbody id="settingsChannelRows"></tbody>
             </table>
@@ -659,17 +659,17 @@
 <script>
     (function() {
         const DEFAULT_CHANNELS = [
-            { name: 'Zack football shorts', type: 'green', weeklyTarget: 5 },
-            { name: 'Narrator', type: 'green', weeklyTarget: 5 },
-            { name: 'Amando', type: 'green', weeklyTarget: 1 },
-            { name: 'Zack 2.0', type: 'green', weeklyTarget: 6 },
-            { name: 'Ets gameplay my face', type: 'red', weeklyTarget: 4 },
-            { name: 'ETS gameplay No face', type: 'red', weeklyTarget: 4 },
-            { name: 'Ets shorts my face', type: 'red', weeklyTarget: 7 },
-            { name: 'ETS shorts No face', type: 'red', weeklyTarget: 7 },
-            { name: 'Gta Gameplay', type: 'red', weeklyTarget: 7 },
-            { name: 'Pes pk', type: 'red', weeklyTarget: 7 },
-            { name: 'Fifa pk', type: 'red', weeklyTarget: 7 }
+            { name: 'Zack football shorts', type: 'green', weeklyMin: 4, weeklyMax: 6 },
+            { name: 'Narrator', type: 'green', weeklyMin: 4, weeklyMax: 6 },
+            { name: 'Amando', type: 'green', weeklyMin: 1, weeklyMax: 1 },
+            { name: 'Zack 2.0', type: 'green', weeklyMin: 6, weeklyMax: 7 },
+            { name: 'Ets gameplay my face', type: 'red', weeklyMin: 4, weeklyMax: 4 },
+            { name: 'ETS gameplay No face', type: 'red', weeklyMin: 4, weeklyMax: 4 },
+            { name: 'Ets shorts my face', type: 'red', weeklyMin: 7, weeklyMax: 7 },
+            { name: 'ETS shorts No face', type: 'red', weeklyMin: 7, weeklyMax: 7 },
+            { name: 'Gta Gameplay', type: 'red', weeklyMin: 7, weeklyMax: 7 },
+            { name: 'Pes pk', type: 'red', weeklyMin: 7, weeklyMax: 7 },
+            { name: 'Fifa pk', type: 'red', weeklyMin: 7, weeklyMax: 7 }
         ];
 
         const DEFAULT_PERIODS_WORKING = [
@@ -714,7 +714,12 @@
                 try {
                     const parsed = JSON.parse(stored);
                     CHANNELS = (parsed.channels && Array.isArray(parsed.channels) && parsed.channels.length > 0)
-                        ? parsed.channels : JSON.parse(JSON.stringify(DEFAULT_CHANNELS));
+                        ? parsed.channels.map(ch => ({
+                            ...ch,
+                            weeklyMin: ch.weeklyMin || ch.weeklyTarget || 1,
+                            weeklyMax: ch.weeklyMax || ch.weeklyTarget || ch.weeklyMin || 1
+                        }))
+                        : JSON.parse(JSON.stringify(DEFAULT_CHANNELS));
                     PERIODS_WORKING = (parsed.periodsWorking && Array.isArray(parsed.periodsWorking))
                         ? parsed.periodsWorking : JSON.parse(JSON.stringify(DEFAULT_PERIODS_WORKING));
                     PERIODS_NOT_WORKING = (parsed.periodsNotWorking && Array.isArray(parsed.periodsNotWorking))
@@ -723,9 +728,9 @@
                     if (parsed.progress && Array.isArray(parsed.progress) && parsed.progress.length === CHANNELS.length) {
                         channelProgress = parsed.progress;
                         for (let i = 0; i < CHANNELS.length; i++) {
-                            if (!Array.isArray(channelProgress[i]) || channelProgress[i].length !== CHANNELS[i].weeklyTarget) {
-                                channelProgress[i] = new Array(CHANNELS[i].weeklyTarget).fill(false);
-                            }
+                            if (!Array.isArray(channelProgress[i])) channelProgress[i] = [];
+                            channelProgress[i] = channelProgress[i].slice(0, CHANNELS[i].weeklyMax);
+                            while (channelProgress[i].length < CHANNELS[i].weeklyMax) channelProgress[i].push(false);
                         }
                     } else {
                         initFreshProgress();
@@ -749,7 +754,7 @@
         }
 
         function initFreshProgress() {
-            channelProgress = CHANNELS.map(ch => new Array(ch.weeklyTarget).fill(false));
+            channelProgress = CHANNELS.map(ch => new Array(ch.weeklyMax).fill(false));
             weekStartTimestamp = Date.now();
             saveAllToStorage();
         }
@@ -831,8 +836,10 @@
                 const card = document.createElement('div');
                 card.className = `channel-card ${ch.type}`;
                 const completedCount = channelProgress[idx].filter(v => v).length;
-                const target = ch.weeklyTarget;
-                const percent = target > 0 ? Math.round((completedCount / target) * 100) : 0;
+                const required = ch.weeklyMin || ch.weeklyTarget;
+                const target = ch.weeklyMax || ch.weeklyTarget;
+                const percent = required > 0 ? Math.min(100, Math.round((completedCount / required) * 100)) : 0;
+                const isComplete = completedCount >= required;
 
                 const header = document.createElement('div');
                 header.className = 'channel-header';
@@ -843,7 +850,7 @@
 
                 const info = document.createElement('div');
                 info.className = 'progress-info';
-                info.innerHTML = `<span>${completedCount}/${target} videos</span><span>${percent}%</span>`;
+                info.innerHTML = `<span>${completedCount}/${required} required${target > required ? ` · up to ${target}` : ''} videos</span><span>${isComplete ? '✓ Complete' : percent + '%'}</span>`;
 
                 const barBg = document.createElement('div');
                 barBg.className = 'progress-bar-bg';
@@ -883,8 +890,9 @@
             let totalVideos = 0;
             let totalCompleted = 0;
             CHANNELS.forEach((ch, idx) => {
-                totalVideos += ch.weeklyTarget;
-                totalCompleted += channelProgress[idx].filter(v => v).length;
+                const required = ch.weeklyMin || ch.weeklyTarget;
+                totalVideos += required;
+                totalCompleted += Math.min(required, channelProgress[idx].filter(v => v).length);
             });
             const percent = totalVideos > 0 ? Math.round((totalCompleted / totalVideos) * 100) : 0;
             overallFill.style.width = percent + '%';
@@ -1075,7 +1083,8 @@
                             <option value="red" ${ch.type === 'red' ? 'selected' : ''}>Red</option>
                         </select>
                     </td>
-                    <td><input type="number" min="1" max="30" data-ch="${idx}" data-field="weeklyTarget" value="${ch.weeklyTarget}"></td>
+                    <td><input type="number" min="1" max="30" data-ch="${idx}" data-field="weeklyMin" value="${ch.weeklyMin || ch.weeklyTarget}"></td>
+                    <td><input type="number" min="1" max="30" data-ch="${idx}" data-field="weeklyMax" value="${ch.weeklyMax || ch.weeklyTarget}"></td>
                 `;
                 settingsChannelRows.appendChild(tr);
             });
@@ -1090,12 +1099,20 @@
 
         function saveSettings() {
             const newChannels = [];
+            let invalidChannelTarget = false;
             settingsChannelRows.querySelectorAll('tr').forEach((tr) => {
                 const name = tr.querySelector('input[data-field="name"]').value.trim();
                 const type = tr.querySelector('select[data-field="type"]').value;
-                const weeklyTarget = parseInt(tr.querySelector('input[data-field="weeklyTarget"]').value) || 1;
-                if (name) newChannels.push({ name, type, weeklyTarget });
+                const weeklyMin = parseInt(tr.querySelector('input[data-field="weeklyMin"]').value) || 1;
+                const weeklyMax = parseInt(tr.querySelector('input[data-field="weeklyMax"]').value) || weeklyMin;
+                if (weeklyMax < weeklyMin) {
+                    alert('Maximum videos must be equal to or greater than the minimum for ' + name + '.');
+                    invalidChannelTarget = true;
+                    return;
+                }
+                if (name) newChannels.push({ name, type, weeklyMin, weeklyMax });
             });
+            if (invalidChannelTarget) return;
             if (newChannels.length === 0) { alert('Need at least one channel.'); return; }
 
             const newWorking = readPeriodRows(settingsPeriodRowsWorking);
@@ -1108,10 +1125,12 @@
             const oldProgress = channelProgress;
             const newProgress = newChannels.map((ch) => {
                 const oldIdx = CHANNELS.findIndex(c => c.name === ch.name);
-                if (oldIdx >= 0 && oldProgress[oldIdx] && oldProgress[oldIdx].length === ch.weeklyTarget) {
-                    return [...oldProgress[oldIdx]];
+                if (oldIdx >= 0 && oldProgress[oldIdx]) {
+                    const preserved = oldProgress[oldIdx].slice(0, ch.weeklyMax);
+                    while (preserved.length < ch.weeklyMax) preserved.push(false);
+                    return preserved;
                 }
-                return new Array(ch.weeklyTarget).fill(false);
+                return new Array(ch.weeklyMax).fill(false);
             });
 
             CHANNELS = newChannels;
