@@ -137,12 +137,51 @@
             gap: 0.7rem;
             font-size: 0.95rem;
         }
-        .week-indicator .days-left {
-            background: var(--bg-input);
-            border-radius: 30px;
-            padding: 0.15rem 0.9rem;
-            font-weight: 700;
+        .week-indicator .week-hours,
+        .week-indicator .week-percent {
             color: var(--text-main);
+            font-size: 0.78rem;
+            white-space: nowrap;
+            font-variant-numeric: tabular-nums;
+        }
+        .week-progress-track {
+            width: 150px;
+            height: 8px;
+            overflow: hidden;
+            border-radius: 20px;
+            background: var(--bg-input);
+            border: 1px solid var(--border-soft);
+        }
+        .week-progress-fill {
+            height: 100%;
+            width: 0%;
+            border-radius: inherit;
+            background: var(--accent-green);
+            transition: width 0.4s linear;
+        }
+        .digital-clock {
+            min-width: 190px;
+            padding: 1.2rem 1.4rem;
+            border: 1px solid var(--border-soft);
+            border-radius: 1.2rem;
+            background: var(--bg-card);
+            text-align: center;
+            box-shadow: inset 0 2px 8px rgba(0,0,0,0.12);
+        }
+        .digital-time {
+            color: var(--text-main);
+            font-size: clamp(1.8rem, 3vw, 2.6rem);
+            line-height: 1.15;
+            font-weight: 750;
+            letter-spacing: 0.06em;
+            font-variant-numeric: tabular-nums;
+        }
+        .digital-date {
+            margin-top: 0.45rem;
+            color: var(--text-muted);
+            font-size: 0.75rem;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
         }
 
         .theme-toggle {
@@ -555,6 +594,9 @@
             .overall-card { flex-direction: column; align-items: flex-start; }
             .top-bar { flex-direction: column; align-items: flex-start; }
             .clock-visual { width: 260px; height: 260px; }
+            .week-progress-track { width: 90px; }
+            .week-indicator { flex-wrap: wrap; }
+            .digital-clock { min-width: 160px; }
         }
     </style>
 </head>
@@ -569,7 +611,11 @@
             </div>
             <div class="week-indicator">
                 ⏳ <span id="weekDayIndicator">Day 1 of 7</span>
-                <span class="days-left" id="daysLeft">6d left</span>
+                <span class="week-hours" id="weekHours">0.0 / 168 hours</span>
+                <div class="week-progress-track" aria-label="Weekly cycle progress">
+                    <div class="week-progress-fill" id="weekProgressFill"></div>
+                </div>
+                <span class="week-percent" id="weekPercent">0%</span>
             </div>
         </div>
         <div style="display:flex; gap:0.6rem; flex-wrap:wrap;">
@@ -592,6 +638,10 @@
                 <circle cx="50" cy="50" r="2" fill="var(--text-main)" />
             </svg>
             <div class="clock-label">LIVE 24H CLOCK</div>
+        </div>
+        <div class="digital-clock" aria-live="off">
+            <div class="digital-time" id="digitalTime">00:00:00</div>
+            <div class="digital-date" id="digitalDate">LOCAL TIME</div>
         </div>
         <div class="period-legends" id="legendContainer"></div>
     </div>
@@ -639,7 +689,7 @@
         <div class="settings-section">
             <h3>Non-working day schedule</h3>
             <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:0.8rem;">
-                Green: 12am–3pm, Yellow: 1pm–7:30pm. Other times = idle (black).
+                Green: 12am–3pm, Yellow: 3pm–7:30pm. Other times = idle (black).
             </p>
             <table class="settings-table">
                 <thead>
@@ -663,10 +713,8 @@
             { name: 'Narrator', type: 'green', weeklyMin: 4, weeklyMax: 6 },
             { name: 'Amando', type: 'green', weeklyMin: 1, weeklyMax: 1 },
             { name: 'Zack 2.0', type: 'green', weeklyMin: 6, weeklyMax: 7 },
-            { name: 'Ets gameplay my face', type: 'red', weeklyMin: 4, weeklyMax: 4 },
-            { name: 'ETS gameplay No face', type: 'red', weeklyMin: 4, weeklyMax: 4 },
+            { name: 'Ets gameplay my face', type: 'red', weeklyMin: 4, weeklyMax: 6 },
             { name: 'Ets shorts my face', type: 'red', weeklyMin: 7, weeklyMax: 7 },
-            { name: 'ETS shorts No face', type: 'red', weeklyMin: 7, weeklyMax: 7 },
             { name: 'Gta Gameplay', type: 'red', weeklyMin: 7, weeklyMax: 7 },
             { name: 'Pes pk', type: 'red', weeklyMin: 7, weeklyMax: 7 },
             { name: 'Fifa pk', type: 'red', weeklyMin: 7, weeklyMax: 7 }
@@ -679,7 +727,7 @@
 
         const DEFAULT_PERIODS_NOT_WORKING = [
             { start: 0, end: 15, color: '#2f9e5a', label: 'GREEN · 12am–3pm' },
-            { start: 13, end: 19.5, color: '#eab308', label: 'YELLOW · 1pm–7:30pm' }
+            { start: 15, end: 19.5, color: '#eab308', label: 'YELLOW · 3pm–7:30pm' }
         ];
 
         let CHANNELS = [];
@@ -713,32 +761,42 @@
             if (stored) {
                 try {
                     const parsed = JSON.parse(stored);
-                    CHANNELS = (parsed.channels && Array.isArray(parsed.channels) && parsed.channels.length > 0)
-                        ? parsed.channels.map(ch => ({
-                            ...ch,
-                            weeklyMin: ch.weeklyMin || ch.weeklyTarget || 1,
-                            weeklyMax: ch.weeklyMax || ch.weeklyTarget || ch.weeklyMin || 1
-                        }))
-                        : JSON.parse(JSON.stringify(DEFAULT_CHANNELS));
+                    const savedChannels = Array.isArray(parsed.channels) ? parsed.channels : [];
+                    const savedProgress = Array.isArray(parsed.progress) ? parsed.progress : [];
+                    const progressByName = new Map();
+
+                    savedChannels.forEach((channel, index) => {
+                        progressByName.set(channel.name, Array.isArray(savedProgress[index]) ? savedProgress[index] : []);
+                    });
+
+                    // The supplied table is the current source of truth: removed channels stay removed,
+                    // and updated weekly ranges are applied even when older settings exist in storage.
+                    CHANNELS = JSON.parse(JSON.stringify(DEFAULT_CHANNELS));
+                    channelProgress = CHANNELS.map(ch => {
+                        const previous = progressByName.get(ch.name) || [];
+                        const resized = previous.slice(0, ch.weeklyMax);
+                        while (resized.length < ch.weeklyMax) resized.push(false);
+                        return resized;
+                    });
+
                     PERIODS_WORKING = (parsed.periodsWorking && Array.isArray(parsed.periodsWorking))
                         ? parsed.periodsWorking : JSON.parse(JSON.stringify(DEFAULT_PERIODS_WORKING));
                     PERIODS_NOT_WORKING = (parsed.periodsNotWorking && Array.isArray(parsed.periodsNotWorking))
                         ? parsed.periodsNotWorking : JSON.parse(JSON.stringify(DEFAULT_PERIODS_NOT_WORKING));
+                    // Migrate the previous default yellow window (1pm–7:30pm) to the
+                    // updated schedule (3pm–7:30pm), without overwriting other custom periods.
+                    PERIODS_NOT_WORKING = PERIODS_NOT_WORKING.map(period =>
+                        period.start === 13 && period.end === 19.5 &&
+                        String(period.label || '').includes('YELLOW')
+                            ? { ...period, start: 15, label: 'YELLOW · 3pm–7:30pm' }
+                            : period
+                    );
                     isWorkingDay = parsed.isWorkingDay !== undefined ? parsed.isWorkingDay : true;
-                    if (parsed.progress && Array.isArray(parsed.progress) && parsed.progress.length === CHANNELS.length) {
-                        channelProgress = parsed.progress;
-                        for (let i = 0; i < CHANNELS.length; i++) {
-                            if (!Array.isArray(channelProgress[i])) channelProgress[i] = [];
-                            channelProgress[i] = channelProgress[i].slice(0, CHANNELS[i].weeklyMax);
-                            while (channelProgress[i].length < CHANNELS[i].weeklyMax) channelProgress[i].push(false);
-                        }
-                    } else {
-                        initFreshProgress();
-                    }
-                    weekStartTimestamp = parsed.weekStart || Date.now();
+                    weekStartTimestamp = Number(parsed.weekStart) || Date.now();
                     currentTheme = parsed.theme || 'dark';
                     applyTheme(currentTheme);
                     updateDayModeButton();
+                    saveAllToStorage();
                     return;
                 } catch (e) {
                     console.warn('load error', e);
@@ -799,21 +857,25 @@
             renderLegend();
         });
 
+        const WEEK_DURATION_MS = 168 * 60 * 60 * 1000;
+
         function checkWeekExpiry() {
             if (!weekStartTimestamp) return false;
-            const now = Date.now();
-            const daysPassed = (now - weekStartTimestamp) / (1000 * 60 * 60 * 24);
-            if (daysPassed >= 7) {
-                initFreshProgress();
+            const elapsed = Date.now() - weekStartTimestamp;
+            if (elapsed >= WEEK_DURATION_MS) {
+                // Start the next 168-hour cycle at the exact boundary, retaining any overflow.
+                weekStartTimestamp += Math.floor(elapsed / WEEK_DURATION_MS) * WEEK_DURATION_MS;
+                channelProgress = CHANNELS.map(ch => new Array(ch.weeklyMax).fill(false));
+                saveAllToStorage();
                 renderAll();
                 return true;
             }
             return false;
         }
         setInterval(() => {
-            if (checkWeekExpiry()) renderAll();
+            checkWeekExpiry();
             updateWeekDayIndicator();
-        }, 60000);
+        }, 1000);
 
         function renderAll() {
             renderChannels();
@@ -901,12 +963,15 @@
 
         function updateWeekDayIndicator() {
             if (!weekStartTimestamp) return;
-            const now = Date.now();
-            const diffDays = Math.floor((now - weekStartTimestamp) / (1000 * 60 * 60 * 24));
-            const dayNumber = Math.min(7, diffDays + 1);
-            const left = Math.max(0, 7 - dayNumber);
+            const elapsedMs = Math.max(0, Date.now() - weekStartTimestamp);
+            const elapsedHours = Math.min(168, elapsedMs / (60 * 60 * 1000));
+            const dayNumber = Math.min(7, Math.floor(elapsedHours / 24) + 1);
+            const percent = Math.min(100, (elapsedMs / WEEK_DURATION_MS) * 100);
+            const hoursLabel = `${elapsedHours.toFixed(1)} / 168 hours`;
             document.getElementById('weekDayIndicator').textContent = `Day ${dayNumber} of 7`;
-            document.getElementById('daysLeft').textContent = `${left}d left`;
+            document.getElementById('weekHours').textContent = hoursLabel;
+            document.getElementById('weekProgressFill').style.width = percent + '%';
+            document.getElementById('weekPercent').textContent = Math.floor(percent) + '%';
         }
 
         // ==================== CLOCK ====================
@@ -1016,6 +1081,18 @@
             if (hourHand) hourHand.setAttribute('transform', `rotate(${hourAngle} 50 50)`);
             if (minuteHand) minuteHand.setAttribute('transform', `rotate(${minuteAngle} 50 50)`);
             if (secondHand) secondHand.setAttribute('transform', `rotate(${secondAngle} 50 50)`);
+
+            const digitalTime = document.getElementById('digitalTime');
+            const digitalDate = document.getElementById('digitalDate');
+            if (digitalTime) {
+                digitalTime.textContent = [hours, minutes, seconds]
+                    .map(value => String(value).padStart(2, '0')).join(':');
+            }
+            if (digitalDate) {
+                digitalDate.textContent = now.toLocaleDateString(undefined, {
+                    weekday: 'long', month: 'short', day: 'numeric'
+                });
+            }
         }
 
         function renderLegend() {
