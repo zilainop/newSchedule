@@ -398,6 +398,115 @@
             transform: translateY(2px);
             box-shadow: 0 1px 0 rgba(0,0,0,0.15);
         }
+        .made-row {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.4rem;
+            margin-top: 0.65rem;
+        }
+        .made-row-label {
+            color: var(--text-dim);
+            font-size: 0.72rem;
+            font-weight: 700;
+            width: 100%;
+            margin-bottom: 0.05rem;
+        }
+        .made-item {
+            width: 38px;
+            min-height: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .made-item input {
+            width: 16px;
+            height: 16px;
+            margin: 0;
+            accent-color: var(--accent-green);
+            cursor: pointer;
+        }
+
+        .recommendation-panel {
+            margin: 0 0 1.5rem;
+            padding: 1.2rem 1.4rem;
+            border: 1px solid var(--border-main);
+            border-left: 5px solid var(--accent-yellow);
+            border-radius: 1.2rem;
+            background: var(--bg-elevated);
+            box-shadow: var(--shadow-card);
+        }
+        .recommendation-heading {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: baseline;
+            gap: 0.65rem;
+            margin-bottom: 0.7rem;
+        }
+        .recommendation-kicker {
+            color: var(--accent-yellow);
+            font-size: 0.72rem;
+            font-weight: 800;
+            letter-spacing: 0.13em;
+        }
+        .recommendation-title {
+            color: var(--text-main);
+            font-size: 1.05rem;
+            font-weight: 750;
+        }
+        .recommendation-content {
+            color: var(--text-dim);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.8rem 1.2rem;
+        }
+        .recommendation-channel {
+            color: var(--text-main);
+            font-size: 1.15rem;
+            font-weight: 750;
+        }
+        .recommendation-reason {
+            margin-top: 0.25rem;
+            font-size: 0.88rem;
+            color: var(--text-muted);
+        }
+        .recommendation-priority {
+            border-radius: 30px;
+            padding: 0.35rem 0.75rem;
+            font-size: 0.75rem;
+            font-weight: 750;
+            text-transform: uppercase;
+        }
+        .recommendation-priority.green {
+            color: #4ade80;
+            background: rgba(47,158,90,0.18);
+        }
+        .recommendation-priority.red {
+            color: #f87171;
+            background: rgba(214,74,74,0.18);
+        }
+        .recommendation-empty {
+            color: var(--text-muted);
+            font-size: 0.92rem;
+        }
+        .next-project-approval {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.55rem;
+            color: var(--text-dim);
+            font-size: 0.86rem;
+            cursor: pointer;
+            user-select: none;
+            white-space: nowrap;
+        }
+        .next-project-approval input {
+            width: 17px;
+            height: 17px;
+            accent-color: var(--accent-green);
+            cursor: pointer;
+        }
 
         .overall-card {
             background: var(--bg-card);
@@ -646,6 +755,22 @@
         <div class="period-legends" id="legendContainer"></div>
     </div>
 
+    <section class="recommendation-panel" id="recommendationPanel" aria-live="polite">
+        <div class="recommendation-heading">
+            <span class="recommendation-kicker">AGENT ATTENTION</span>
+            <span class="recommendation-title">Recommended next video</span>
+        </div>
+        <div id="recommendationContent" class="recommendation-content"></div>
+    </section>
+
+    <section class="recommendation-panel" id="nextProjectPanel" aria-live="polite">
+        <div class="recommendation-heading">
+            <span class="recommendation-kicker">NEXT PROJECT</span>
+            <span class="recommendation-title">What to produce next</span>
+        </div>
+        <div id="nextProjectContent" class="recommendation-content"></div>
+    </section>
+
     <div class="channels-grid" id="channelsGrid"></div>
 
     <div class="overall-card">
@@ -709,15 +834,18 @@
 <script>
     (function() {
         const DEFAULT_CHANNELS = [
-            { name: 'Zack football shorts', type: 'green', weeklyMin: 4, weeklyMax: 6 },
-            { name: 'Narrator', type: 'green', weeklyMin: 4, weeklyMax: 6 },
-            { name: 'Amando', type: 'green', weeklyMin: 1, weeklyMax: 1 },
-            { name: 'Zack 2.0', type: 'green', weeklyMin: 6, weeklyMax: 7 },
-            { name: 'Ets gameplay my face', type: 'red', weeklyMin: 4, weeklyMax: 6 },
-            { name: 'Ets shorts my face', type: 'red', weeklyMin: 7, weeklyMax: 7 },
-            { name: 'Gta Gameplay', type: 'red', weeklyMin: 7, weeklyMax: 7 },
-            { name: 'Pes pk', type: 'red', weeklyMin: 7, weeklyMax: 7 },
-            { name: 'Fifa pk', type: 'red', weeklyMin: 7, weeklyMax: 7 }
+            { name: 'Zack football', type: 'green', weeklyMin: 6, weeklyMax: 7, uploadGapDays: 1, uploadGapLabel: 'Next day', contentLabel: 'videos' },
+            { name: 'Narrator', type: 'green', weeklyMin: 6, weeklyMax: 7, uploadGapDays: 1, uploadGapLabel: 'Next day', contentLabel: 'videos' },
+            { name: 'Amando', type: 'green', weeklyMin: 2, weeklyMax: 2, uploadGapDays: 3, uploadGapLabel: '2 days gap (3 days between uploads)', contentLabel: 'videos' },
+            { name: 'Zack 2.0', type: 'green', weeklyMin: 2, weeklyMax: 3, uploadGapDays: 2, uploadGapLabel: '1 or 2 days gap (earliest: 2 days between uploads)', contentLabel: 'videos' },
+            { name: 'Zack tutorials', type: 'green', weeklyMin: 5, weeklyMax: 7, uploadGapDays: 1, uploadGapLabel: 'Next day', contentLabel: 'player videos' },
+            { name: 'Zack gaming', type: 'red', weeklyMin: 4, weeklyMax: 6, uploadGapDays: 1, uploadGapLabel: 'Next day', contentLabel: 'player videos' },
+            { name: 'Zack talks gaming', type: 'green', weeklyMin: 2, weeklyMax: 3, uploadGapDays: 2, uploadGapLabel: '1 day gap (2 days between uploads)', contentLabel: 'videos' },
+            { name: 'Ets gameplay', type: 'red', weeklyMin: 4, weeklyMax: 6, uploadGapDays: 2, uploadGapLabel: '1 day gap (2 days between uploads)', contentLabel: 'videos' },
+            { name: 'Ets shorts', type: 'red', weeklyMin: 7, weeklyMax: 7, uploadGapDays: 1, uploadGapLabel: 'Next day', contentLabel: 'videos' },
+            { name: 'Gta Gameplay', type: 'red', weeklyMin: 7, weeklyMax: 7, uploadGapDays: 1, uploadGapLabel: 'Next day', contentLabel: 'videos' },
+            { name: 'Pes pk', type: 'red', weeklyMin: 7, weeklyMax: 7, uploadGapDays: 1, uploadGapLabel: 'Next day', contentLabel: 'videos' },
+            { name: 'Fifa pk', type: 'red', weeklyMin: 7, weeklyMax: 7, uploadGapDays: 1, uploadGapLabel: 'Next day', contentLabel: 'videos' }
         ];
 
         const DEFAULT_PERIODS_WORKING = [
@@ -735,6 +863,9 @@
         let PERIODS_NOT_WORKING = [];
         let isWorkingDay = true;
         let channelProgress = [];
+        let channelUploadTimes = {};
+        // Per-video production status, separate from the uploaded-video marks.
+        let channelMadeProgress = [];
         let weekStartTimestamp = null;
         let clockInterval = null;
         let currentTheme = 'dark';
@@ -747,6 +878,8 @@
             const data = {
                 weekStart: weekStartTimestamp,
                 progress: channelProgress,
+                uploadTimes: channelUploadTimes,
+                madeProgress: channelMadeProgress,
                 channels: CHANNELS,
                 periodsWorking: PERIODS_WORKING,
                 periodsNotWorking: PERIODS_NOT_WORKING,
@@ -769,14 +902,43 @@
                         progressByName.set(channel.name, Array.isArray(savedProgress[index]) ? savedProgress[index] : []);
                     });
 
-                    // The supplied table is the current source of truth: removed channels stay removed,
-                    // and updated weekly ranges are applied even when older settings exist in storage.
+                    // Use the newest channel table as the source of truth while retaining matching weekly progress.
                     CHANNELS = JSON.parse(JSON.stringify(DEFAULT_CHANNELS));
                     channelProgress = CHANNELS.map(ch => {
                         const previous = progressByName.get(ch.name) || [];
                         const resized = previous.slice(0, ch.weeklyMax);
                         while (resized.length < ch.weeklyMax) resized.push(false);
                         return resized;
+                    });
+                    const savedUploadTimes = parsed.uploadTimes && typeof parsed.uploadTimes === 'object' ? parsed.uploadTimes : {};
+                    const savedMadeProgress = Array.isArray(parsed.madeProgress) ? parsed.madeProgress : [];
+                    const savedMadeByName = new Map();
+                    savedChannels.forEach((channel, index) => {
+                        savedMadeByName.set(channel.name, Array.isArray(savedMadeProgress[index]) ? savedMadeProgress[index] : []);
+                    });
+                    const legacyApprovals = parsed.nextProjectApprovals && typeof parsed.nextProjectApprovals === 'object'
+                        ? parsed.nextProjectApprovals : {};
+                    channelMadeProgress = CHANNELS.map((ch, channelIndex) => {
+                        const previous = savedMadeByName.get(ch.name);
+                        const made = Array.isArray(previous) ? previous.slice(0, ch.weeklyMax).map(Boolean) : [];
+                        // Migrate older Next Project approvals into the first unuploaded video slots.
+                        if (!Array.isArray(previous)) {
+                            let legacyCount = legacyApprovals[ch.name] === true ? 1 : Math.max(0, Math.floor(Number(legacyApprovals[ch.name]) || 0));
+                            for (let i = 0; i < ch.weeklyMax && legacyCount > 0; i++) {
+                                if (!channelProgress[channelIndex][i]) {
+                                    made[i] = true;
+                                    legacyCount--;
+                                }
+                            }
+                        }
+                        while (made.length < ch.weeklyMax) made.push(false);
+                        return made;
+                    });
+                    channelUploadTimes = {};
+                    CHANNELS.forEach(ch => {
+                        const previousTimes = Array.isArray(savedUploadTimes[ch.name]) ? savedUploadTimes[ch.name] : [];
+                        channelUploadTimes[ch.name] = previousTimes.slice(0, ch.weeklyMax);
+                        while (channelUploadTimes[ch.name].length < ch.weeklyMax) channelUploadTimes[ch.name].push(null);
                     });
 
                     PERIODS_WORKING = (parsed.periodsWorking && Array.isArray(parsed.periodsWorking))
@@ -813,6 +975,9 @@
 
         function initFreshProgress() {
             channelProgress = CHANNELS.map(ch => new Array(ch.weeklyMax).fill(false));
+            channelUploadTimes = {};
+            channelMadeProgress = CHANNELS.map(ch => new Array(ch.weeklyMax).fill(false));
+            CHANNELS.forEach(ch => { channelUploadTimes[ch.name] = new Array(ch.weeklyMax).fill(null); });
             weekStartTimestamp = Date.now();
             saveAllToStorage();
         }
@@ -866,6 +1031,9 @@
                 // Start the next 168-hour cycle at the exact boundary, retaining any overflow.
                 weekStartTimestamp += Math.floor(elapsed / WEEK_DURATION_MS) * WEEK_DURATION_MS;
                 channelProgress = CHANNELS.map(ch => new Array(ch.weeklyMax).fill(false));
+                channelMadeProgress = CHANNELS.map(ch => new Array(ch.weeklyMax).fill(false));
+                channelUploadTimes = {};
+                CHANNELS.forEach(ch => { channelUploadTimes[ch.name] = new Array(ch.weeklyMax).fill(null); });
                 saveAllToStorage();
                 renderAll();
                 return true;
@@ -875,11 +1043,15 @@
         setInterval(() => {
             checkWeekExpiry();
             updateWeekDayIndicator();
+            updateRecommendations();
+            updateNextProject();
         }, 1000);
 
         function renderAll() {
             renderChannels();
             updateOverallProgress();
+            updateRecommendations();
+            updateNextProject();
             updateWeekDayIndicator();
             drawPeriodArcs();
             drawHourNumbers();
@@ -912,7 +1084,8 @@
 
                 const info = document.createElement('div');
                 info.className = 'progress-info';
-                info.innerHTML = `<span>${completedCount}/${required} required${target > required ? ` · up to ${target}` : ''} videos</span><span>${isComplete ? '✓ Complete' : percent + '%'}</span>`;
+                const contentLabel = ch.contentLabel || 'videos';
+                info.innerHTML = `<span>${completedCount}/${required} required${target > required ? ` · up to ${target}` : ''} ${contentLabel}</span><span>Gap: ${escapeHtml(ch.uploadGapLabel || 'Next day')}</span><span>${isComplete ? '✓ Complete' : percent + '%'}</span>`;
 
                 const barBg = document.createElement('div');
                 barBg.className = 'progress-bar-bg';
@@ -933,17 +1106,53 @@
                         const cidx = parseInt(e.currentTarget.dataset.channelIdx);
                         const vidx = parseInt(e.currentTarget.dataset.videoIdx);
                         channelProgress[cidx][vidx] = !channelProgress[cidx][vidx];
+                        const channelName = CHANNELS[cidx].name;
+                        if (!Array.isArray(channelUploadTimes[channelName])) {
+                            channelUploadTimes[channelName] = new Array(CHANNELS[cidx].weeklyMax).fill(null);
+                        }
+                        channelUploadTimes[channelName][vidx] = channelProgress[cidx][vidx] ? Date.now() : null;
+                        if (channelProgress[cidx][vidx]) {
+                            if (!Array.isArray(channelMadeProgress[cidx])) channelMadeProgress[cidx] = new Array(CHANNELS[cidx].weeklyMax).fill(false);
+                            channelMadeProgress[cidx][vidx] = true;
+                        }
                         saveAllToStorage();
                         renderChannels();
                         updateOverallProgress();
+                        updateRecommendations();
+                        updateNextProject();
                     });
                     btnGroup.appendChild(btn);
+                }
+
+                const madeRow = document.createElement('div');
+                madeRow.className = 'made-row';
+                const madeLabel = document.createElement('span');
+                madeLabel.className = 'made-row-label';
+                madeLabel.textContent = 'VIDEOS MADE';
+                madeRow.appendChild(madeLabel);
+                for (let i = 0; i < target; i++) {
+                    const madeItem = document.createElement('label');
+                    madeItem.className = 'made-item';
+                    const madeCheckbox = document.createElement('input');
+                    madeCheckbox.type = 'checkbox';
+                    madeCheckbox.checked = Boolean(channelMadeProgress[idx] && channelMadeProgress[idx][i]);
+                    madeCheckbox.title = `Video ${i + 1} made for ${ch.name}`;
+                    madeCheckbox.setAttribute('aria-label', `Video ${i + 1} made for ${ch.name}`);
+                    madeCheckbox.addEventListener('change', () => {
+                        if (!Array.isArray(channelMadeProgress[idx])) channelMadeProgress[idx] = new Array(target).fill(false);
+                        channelMadeProgress[idx][i] = madeCheckbox.checked;
+                        saveAllToStorage();
+                        updateNextProject();
+                    });
+                    madeItem.appendChild(madeCheckbox);
+                    madeRow.appendChild(madeItem);
                 }
 
                 card.appendChild(header);
                 card.appendChild(info);
                 card.appendChild(barBg);
                 card.appendChild(btnGroup);
+                card.appendChild(madeRow);
                 grid.appendChild(card);
             });
         }
@@ -959,6 +1168,202 @@
             const percent = totalVideos > 0 ? Math.round((totalCompleted / totalVideos) * 100) : 0;
             overallFill.style.width = percent + '%';
             overallPercent.textContent = percent + '%';
+        }
+
+        function getLocalDayNumber(timestamp) {
+            const date = new Date(timestamp);
+            return Math.floor(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86400000);
+        }
+
+        function updateRecommendations() {
+            const content = document.getElementById('recommendationContent');
+            if (!content) return;
+
+            const todayNumber = getLocalDayNumber(Date.now());
+            const candidates = [];
+
+            CHANNELS.forEach((ch, idx) => {
+                const completedCount = channelProgress[idx].filter(Boolean).length;
+                const weeklyGoal = ch.weeklyMin || ch.weeklyTarget || 1;
+
+                // Once the minimum weekly goal is reached, this channel leaves the recommendation pool.
+                if (completedCount >= weeklyGoal) return;
+
+                const times = Array.isArray(channelUploadTimes[ch.name]) ? channelUploadTimes[ch.name] : [];
+                const lastUpload = times.filter(value => Number.isFinite(Number(value)) && Number(value) > 0)
+                    .reduce((latest, value) => Math.max(latest, Number(value)), 0);
+                const gapDays = ch.uploadGapDays || 1;
+                const daysSinceUpload = lastUpload ? todayNumber - getLocalDayNumber(lastUpload) : null;
+
+                // "Next day" means it becomes due on the next calendar day after the logged upload.
+                const isDue = !lastUpload || daysSinceUpload >= gapDays;
+                if (!isDue) return;
+
+                let reason;
+                if (!lastUpload) {
+                    reason = `No upload has been logged yet · ${ch.uploadGapLabel || 'Next day'} schedule`;
+                } else if (daysSinceUpload === 1) {
+                    reason = `Last upload was yesterday · ${ch.uploadGapLabel || 'Next day'} schedule`;
+                } else {
+                    reason = `Last upload was ${daysSinceUpload} days ago · ${ch.uploadGapLabel || 'Next day'} schedule`;
+                }
+
+                candidates.push({ channel: ch, index: idx, completedCount, weeklyGoal, reason });
+            });
+
+            // Priority: all green channels outrank red channels; within each type, table order wins.
+            candidates.sort((a, b) => {
+                const typePriorityA = a.channel.type === 'green' ? 0 : 1;
+                const typePriorityB = b.channel.type === 'green' ? 0 : 1;
+                return typePriorityA - typePriorityB || a.index - b.index;
+            });
+
+            if (candidates.length === 0) {
+                content.innerHTML = '<div class="recommendation-empty">No channel needs attention right now. Channels that have reached their weekly minimum are excluded.</div>';
+                return;
+            }
+
+            const top = candidates[0];
+            const remaining = candidates.length - 1;
+            const type = top.channel.type === 'green' ? 'green' : 'red';
+            content.innerHTML = `
+                <div>
+                    <div class="recommendation-channel">${escapeHtml(top.channel.name)}</div>
+                    <div class="recommendation-reason">${escapeHtml(top.reason)} · ${top.completedCount}/${top.weeklyGoal} weekly goal logged${remaining ? ` · ${remaining} other channel${remaining === 1 ? '' : 's'} also due` : ''}</div>
+                </div>
+                <span class="recommendation-priority ${type}">${type} priority · #${top.index + 1} in table</span>
+            `;
+        }
+
+        function updateNextProject() {
+            const content = document.getElementById('nextProjectContent');
+            if (!content) return;
+
+            const now = Date.now();
+            const todayNumber = getLocalDayNumber(now);
+            const elapsedMs = weekStartTimestamp ? Math.max(0, now - weekStartTimestamp) : 0;
+            const weekDay = Math.min(7, Math.floor(elapsedMs / (24 * 60 * 60 * 1000)) + 1);
+
+            // Uploaded videos count as made automatically, even if their small
+            // Videos Made checkbox was not checked separately.
+            const channelStates = CHANNELS.map((ch, idx) => {
+                const uploaded = Array.isArray(channelProgress[idx]) ? channelProgress[idx] : [];
+                const made = Array.isArray(channelMadeProgress[idx]) ? channelMadeProgress[idx] : [];
+                const weeklyRequired = Math.max(1, Number(ch.weeklyMin || ch.weeklyTarget || 1));
+                const weeklyMaximum = Math.max(weeklyRequired, Number(ch.weeklyMax || ch.weeklyTarget || weeklyRequired));
+                const uploadedCount = uploaded.filter(Boolean).length;
+                const effectivelyMadeCount = uploaded.slice(0, weeklyRequired).reduce((count, isUploaded, videoIndex) =>
+                    count + (isUploaded || made[videoIndex] ? 1 : 0), 0);
+                return { ch, idx, uploaded, made, weeklyRequired, weeklyMaximum, uploadedCount, effectivelyMadeCount };
+            });
+
+            // First finish producing the required weekly videos across ALL channels.
+            // Only after every channel has its required number made/uploaded may
+            // optional videos above the minimum target enter the queue.
+            const allRequiredVideosReady = channelStates.every(state =>
+                state.effectivelyMadeCount >= state.weeklyRequired
+            );
+
+            const candidates = [];
+
+            channelStates.forEach(state => {
+                const { ch, idx, uploaded, made, weeklyRequired, weeklyMaximum,
+                    uploadedCount, effectivelyMadeCount } = state;
+
+                const isWorkingOnRequired = effectivelyMadeCount < weeklyRequired;
+
+                // A channel that has met its required upload target is not a
+                // production priority while other channels still have required
+                // videos to make. Once all required videos are ready, optional
+                // videos (up to weeklyMax) can be considered.
+                if (!isWorkingOnRequired && !allRequiredVideosReady) return;
+
+                const productionLimit = allRequiredVideosReady ? weeklyMaximum : weeklyRequired;
+                let nextVideoIndex = -1;
+                for (let videoIndex = 0; videoIndex < productionLimit; videoIndex++) {
+                    if (uploaded[videoIndex]) continue;
+                    if (made[videoIndex]) {
+                        continue;
+                    }
+                    nextVideoIndex = videoIndex;
+                    break;
+                }
+                if (nextVideoIndex < 0) return;
+
+                const times = Array.isArray(channelUploadTimes[ch.name]) ? channelUploadTimes[ch.name] : [];
+                const lastUpload = times
+                    .filter(value => Number.isFinite(Number(value)) && Number(value) > 0)
+                    .reduce((latest, value) => Math.max(latest, Number(value)), 0);
+                const gapDays = Math.max(1, Number(ch.uploadGapDays) || 1);
+                const dueDay = lastUpload ? getLocalDayNumber(lastUpload) + gapDays : getLocalDayNumber(weekStartTimestamp || now);
+                const daysUntilDue = dueDay - todayNumber;
+
+                let timingLabel;
+                let reason;
+                if (!lastUpload) {
+                    timingLabel = 'Due today';
+                    reason = `No upload logged yet · ${ch.uploadGapLabel || 'Next day'} schedule`;
+                } else if (daysUntilDue <= 0) {
+                    timingLabel = daysUntilDue === 0 ? 'Due today' : `${Math.abs(daysUntilDue)} day${Math.abs(daysUntilDue) === 1 ? '' : 's'} overdue`;
+                    reason = `Last upload was ${Math.abs(daysUntilDue)} day${Math.abs(daysUntilDue) === 1 ? '' : 's'} ago · ${ch.uploadGapLabel || 'scheduled gap'}`;
+                } else if (daysUntilDue === 1) {
+                    timingLabel = 'Due tomorrow';
+                    reason = `Next upload is due tomorrow · ${ch.uploadGapLabel || 'scheduled gap'}`;
+                } else {
+                    timingLabel = `Due in ${daysUntilDue} days`;
+                    reason = `Next upload is due in ${daysUntilDue} days · ${ch.uploadGapLabel || 'scheduled gap'}`;
+                }
+
+                candidates.push({
+                    channel: ch,
+                    index: idx,
+                    uploadedCount,
+                    effectivelyMadeCount,
+                    weeklyRequired,
+                    weeklyMaximum,
+                    nextVideoNumber: nextVideoIndex + 1,
+                    dueDay,
+                    daysUntilDue,
+                    timingLabel,
+                    reason,
+                    optionalVideo: !isWorkingOnRequired
+                });
+            });
+
+            // The upload deadline is the primary priority. Existing channel
+            // hierarchy (green before red) and table order break date ties only.
+            candidates.sort((a, b) =>
+                a.dueDay - b.dueDay ||
+                (a.channel.type === 'green' ? 0 : 1) - (b.channel.type === 'green' ? 0 : 1) ||
+                a.index - b.index
+            );
+
+            if (candidates.length === 0) {
+                let message;
+                if (!allRequiredVideosReady) {
+                    message = 'All remaining required videos are already made and waiting to be uploaded. Once uploaded, the next production priorities will update.';
+                } else {
+                    message = 'All required weekly videos are made or uploaded, and there are no remaining optional projects within the weekly maximums.';
+                }
+                content.innerHTML = `<div class="recommendation-empty">${escapeHtml(message)} <span> · Week day ${weekDay} of 7</span></div>`;
+                return;
+            }
+
+            const top = candidates[0];
+            const type = top.channel.type === 'green' ? 'green' : 'red';
+            const remaining = candidates.length - 1;
+            const productionStatus = top.optionalVideo ? 'Optional video after required targets' : 'Required weekly video';
+
+            content.innerHTML = `
+                <div>
+                    <div class="recommendation-channel">${escapeHtml(top.channel.name)} · Video ${top.nextVideoNumber}</div>
+                    <div class="recommendation-reason">${escapeHtml(top.reason)} · ${top.uploadedCount} uploaded · ${top.effectivelyMadeCount}/${top.weeklyRequired} required videos made or uploaded · ${top.weeklyMaximum} weekly maximum · ${remaining} other eligible project${remaining === 1 ? '' : 's'} in queue</div>
+                </div>
+                <div style="display:flex; align-items:center; flex-wrap:wrap; gap:0.8rem 1rem;">
+                    <span class="recommendation-priority ${type}">${escapeHtml(top.timingLabel)} · ${type} · #${top.index + 1} in table</span>
+                    <span class="recommendation-empty">${escapeHtml(productionStatus)} · Week day ${weekDay} of 7. Mark it in the smaller “Videos Made” boxes when production is complete.</span>
+                </div>
+            `;
         }
 
         function updateWeekDayIndicator() {
@@ -1187,7 +1592,19 @@
                     invalidChannelTarget = true;
                     return;
                 }
-                if (name) newChannels.push({ name, type, weeklyMin, weeklyMax });
+                if (name) {
+                    const existingChannel = CHANNELS.find(channel => channel.name === name) || {};
+                    newChannels.push({
+                        ...existingChannel,
+                        name,
+                        type,
+                        weeklyMin,
+                        weeklyMax,
+                        uploadGapDays: existingChannel.uploadGapDays || 1,
+                        uploadGapLabel: existingChannel.uploadGapLabel || 'Next day',
+                        contentLabel: existingChannel.contentLabel || 'videos'
+                    });
+                }
             });
             if (invalidChannelTarget) return;
             if (newChannels.length === 0) { alert('Need at least one channel.'); return; }
@@ -1200,6 +1617,8 @@
             }
 
             const oldProgress = channelProgress;
+            const oldMadeProgress = channelMadeProgress;
+            const oldUploadTimes = channelUploadTimes;
             const newProgress = newChannels.map((ch) => {
                 const oldIdx = CHANNELS.findIndex(c => c.name === ch.name);
                 if (oldIdx >= 0 && oldProgress[oldIdx]) {
@@ -1209,11 +1628,28 @@
                 }
                 return new Array(ch.weeklyMax).fill(false);
             });
+            const newMadeProgress = newChannels.map(ch => {
+                const oldIdx = CHANNELS.findIndex(c => c.name === ch.name);
+                if (oldIdx >= 0 && oldMadeProgress[oldIdx]) {
+                    const preserved = oldMadeProgress[oldIdx].slice(0, ch.weeklyMax);
+                    while (preserved.length < ch.weeklyMax) preserved.push(false);
+                    return preserved;
+                }
+                return new Array(ch.weeklyMax).fill(false);
+            });
+            const newUploadTimes = {};
+            newChannels.forEach(ch => {
+                const previous = Array.isArray(oldUploadTimes[ch.name]) ? oldUploadTimes[ch.name] : [];
+                newUploadTimes[ch.name] = previous.slice(0, ch.weeklyMax);
+                while (newUploadTimes[ch.name].length < ch.weeklyMax) newUploadTimes[ch.name].push(null);
+            });
 
             CHANNELS = newChannels;
             PERIODS_WORKING = newWorking;
             PERIODS_NOT_WORKING = newNotWorking;
             channelProgress = newProgress;
+            channelMadeProgress = newMadeProgress;
+            channelUploadTimes = newUploadTimes;
 
             saveAllToStorage();
             renderAll();
