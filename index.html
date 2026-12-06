@@ -792,10 +792,13 @@
             <h3>Channels & weekly targets</h3>
             <table class="settings-table">
                 <thead>
-                    <tr><th>Channel name</th><th>Type</th><th>Minimum / week</th><th>Maximum / week</th></tr>
+                    <tr><th>Channel name</th><th>Type</th><th>Minimum / week</th><th>Maximum / week</th><th>Actions</th></tr>
                 </thead>
                 <tbody id="settingsChannelRows"></tbody>
             </table>
+            <div style="margin-top:0.8rem; display:flex; justify-content:flex-end;">
+                <button class="btn" id="addChannelBtn" type="button">＋ Add channel</button>
+            </div>
         </div>
 
         <div class="settings-section">
@@ -903,7 +906,9 @@
                     });
 
                     // Use the newest channel table as the source of truth while retaining matching weekly progress.
-                    CHANNELS = JSON.parse(JSON.stringify(DEFAULT_CHANNELS));
+                    CHANNELS = savedChannels.length
+                        ? savedChannels
+                        : JSON.parse(JSON.stringify(DEFAULT_CHANNELS));
                     channelProgress = CHANNELS.map(ch => {
                         const previous = progressByName.get(ch.name) || [];
                         const resized = previous.slice(0, ch.weeklyMax);
@@ -1553,23 +1558,26 @@
             return periods;
         }
 
+        function addSettingsChannelRow(ch = { name: 'New channel', type: 'green', weeklyMin: 1, weeklyMax: 1 }) {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td><input type="text" data-field="name" value="${escapeHtml(ch.name)}"></td>
+                <td>
+                    <select data-field="type">
+                        <option value="green" ${ch.type === 'green' ? 'selected' : ''}>Green</option>
+                        <option value="red" ${ch.type === 'red' ? 'selected' : ''}>Red</option>
+                    </select>
+                </td>
+                <td><input type="number" min="1" max="30" data-field="weeklyMin" value="${ch.weeklyMin || ch.weeklyTarget || 1}"></td>
+                <td><input type="number" min="1" max="30" data-field="weeklyMax" value="${ch.weeklyMax || ch.weeklyTarget || 1}"></td>
+                <td><button class="btn remove-channel-btn" type="button" style="padding:0.35rem 0.7rem; color:var(--accent-red);">Remove</button></td>
+            `;
+            settingsChannelRows.appendChild(tr);
+        }
+
         function openSettings() {
             settingsChannelRows.innerHTML = '';
-            CHANNELS.forEach((ch, idx) => {
-                const tr = document.createElement('tr');
-                tr.innerHTML = `
-                    <td><input type="text" data-ch="${idx}" data-field="name" value="${escapeHtml(ch.name)}"></td>
-                    <td>
-                        <select data-ch="${idx}" data-field="type">
-                            <option value="green" ${ch.type === 'green' ? 'selected' : ''}>Green</option>
-                            <option value="red" ${ch.type === 'red' ? 'selected' : ''}>Red</option>
-                        </select>
-                    </td>
-                    <td><input type="number" min="1" max="30" data-ch="${idx}" data-field="weeklyMin" value="${ch.weeklyMin || ch.weeklyTarget}"></td>
-                    <td><input type="number" min="1" max="30" data-ch="${idx}" data-field="weeklyMax" value="${ch.weeklyMax || ch.weeklyTarget}"></td>
-                `;
-                settingsChannelRows.appendChild(tr);
-            });
+            CHANNELS.forEach(ch => addSettingsChannelRow(ch));
             fillPeriodRows(settingsPeriodRowsWorking, PERIODS_WORKING);
             fillPeriodRows(settingsPeriodRowsNotWorking, PERIODS_NOT_WORKING);
             modal.classList.add('open');
@@ -1668,6 +1676,11 @@
         }
 
         document.getElementById('settingsBtn').addEventListener('click', openSettings);
+        document.getElementById('addChannelBtn').addEventListener('click', () => addSettingsChannelRow());
+        settingsChannelRows.addEventListener('click', (event) => {
+            const removeButton = event.target.closest('.remove-channel-btn');
+            if (removeButton) removeButton.closest('tr').remove();
+        });
         document.getElementById('closeSettings').addEventListener('click', closeSettings);
         document.getElementById('cancelSettings').addEventListener('click', closeSettings);
         document.getElementById('saveSettings').addEventListener('click', saveSettings);
