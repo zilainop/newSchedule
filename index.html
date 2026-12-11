@@ -929,7 +929,6 @@
             { name: 'Zack football', type: 'green', weeklyMin: 7, weeklyMax: 7, uploadGapDays: 1, uploadGapLabel: 'Next day', contentLabel: 'videos' },
             { name: 'Narrator', type: 'green', weeklyMin: 7, weeklyMax: 7, uploadGapDays: 1, uploadGapLabel: 'Next day', contentLabel: 'videos' },
             { name: 'Amando', type: 'green', weeklyMin: 2, weeklyMax: 2, uploadGapDays: 3, uploadGapLabel: '2 days gap', contentLabel: 'videos' },
-            { name: 'Zack tutorials', type: 'green', weeklyMin: 3, weeklyMax: 4, uploadGapDays: 1, uploadGapLabel: 'Next day', contentLabel: 'player videos' },
             { name: 'Zack gaming', type: 'red', weeklyMin: 7, weeklyMax: 7, uploadGapDays: 1, uploadGapLabel: 'Next day', contentLabel: 'videos' },
             { name: 'Ets gameplay', type: 'red', weeklyMin: 4, weeklyMax: 6, uploadGapDays: 2, uploadGapLabel: '1 day gap', contentLabel: 'videos' },
             { name: 'Ets shorts', type: 'red', weeklyMin: 7, weeklyMax: 7, uploadGapDays: 1, uploadGapLabel: 'Next day', contentLabel: 'videos' },
@@ -945,7 +944,7 @@
 
         const DEFAULT_PERIODS_NOT_WORKING = [
             { start: 0, end: 15, color: '#2f9e5a', label: 'GREEN · 12am–3pm' },
-            { start: 15, end: 19.5, color: '#eab308', label: 'YELLOW · 3pm–7:30pm' }
+            { start: 15, end: 19.5, color: '#d64a4a', label: 'RED · 3pm–7:30pm' }
         ];
 
         let CHANNELS = [];
@@ -963,13 +962,12 @@
         const DAY_PLAN = {
             1: [
                 { channel: 'Zack football', count: 2 },
-                { channel: 'Narrator', count: 2 },
+                { channel: 'Narrator', count: 1 },
                 { channel: 'Zack gaming', count: 2 },
                 { channel: 'Ets gameplay', count: 2 },
                 { channel: 'Ets shorts', extra: true }
             ],
             2: [
-                { channel: 'Zack tutorials', count: 2 },
                 { channel: 'Amando', count: 1 },
                 { channel: 'Gta Gameplay', count: 7 },
                 { channel: 'Fifa pk', count: 4 }
@@ -1003,7 +1001,7 @@
                 periodsNotWorking: PERIODS_NOT_WORKING,
                 isWorkingDay: isWorkingDay,
                 theme: currentTheme,
-                channelDataVersion: 3,
+                channelDataVersion: 4,
                 cycleAnchorDate: cycleAnchorDate,
                 cycleProgress: cycleProgress
             };
@@ -1024,7 +1022,7 @@
                     });
 
                     // Use the newest channel table as the source of truth while retaining matching weekly progress.
-                    CHANNELS = parsed.channelDataVersion === 3 && savedChannels.length
+                    CHANNELS = parsed.channelDataVersion === 4 && savedChannels.length
                         ? savedChannels
                         : JSON.parse(JSON.stringify(DEFAULT_CHANNELS));
                     channelProgress = CHANNELS.map(ch => {
@@ -1073,8 +1071,10 @@
                     PERIODS_NOT_WORKING = PERIODS_NOT_WORKING.map(period =>
                         period.start === 13 && period.end === 19.5 &&
                         String(period.label || '').includes('YELLOW')
-                            ? { ...period, start: 15, label: 'YELLOW · 3pm–7:30pm' }
-                            : period
+                            ? { ...period, start: 15, color: '#d64a4a', label: 'RED · 3pm–7:30pm' }
+                            : period.start === 15 && period.end === 19.5
+                                ? { ...period, color: '#d64a4a', label: 'RED · 3pm–7:30pm' }
+                                : period
                     );
                     isWorkingDay = parsed.isWorkingDay !== undefined ? parsed.isWorkingDay : true;
                     weekStartTimestamp = Number(parsed.weekStart) || Date.now();
