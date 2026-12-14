@@ -846,8 +846,8 @@
     <section class="production-cycle" id="productionCycle">
         <div class="cycle-heading">
             <div>
-                <h2>🔁 3-Day Production Cycle</h2>
-                <div class="cycle-subtitle">A repeating Day 1 → Day 2 → Day 3 plan. Progress resets when a new three-day cycle begins.</div>
+                <h2>🔁 4-Day Production Cycle</h2>
+                <div class="cycle-subtitle">Your preferred repeating Day 1 → Day 2 → Day 3 → Day 4 plan. Progress resets when a new four-day cycle begins.</div>
             </div>
             <button class="cycle-reset" id="resetCycleBtn" type="button">Reset cycle progress</button>
         </div>
@@ -926,15 +926,15 @@
 <script>
     (function() {
         const DEFAULT_CHANNELS = [
-            { name: 'Zack football', type: 'green', weeklyMin: 7, weeklyMax: 7, uploadGapDays: 1, uploadGapLabel: 'Next day', contentLabel: 'videos' },
-            { name: 'Narrator', type: 'green', weeklyMin: 7, weeklyMax: 7, uploadGapDays: 1, uploadGapLabel: 'Next day', contentLabel: 'videos' },
+            { name: 'Zack football', type: 'green', weeklyMin: 5, weeklyMax: 5, uploadGapDays: 1, uploadGapLabel: 'Next day', contentLabel: 'videos' },
+            { name: 'Narrator', type: 'green', weeklyMin: 5, weeklyMax: 5, uploadGapDays: 1, uploadGapLabel: 'Next day', contentLabel: 'videos' },
             { name: 'Amando', type: 'green', weeklyMin: 2, weeklyMax: 2, uploadGapDays: 3, uploadGapLabel: '2 days gap', contentLabel: 'videos' },
-            { name: 'Zack gaming', type: 'red', weeklyMin: 7, weeklyMax: 7, uploadGapDays: 1, uploadGapLabel: 'Next day', contentLabel: 'videos' },
-            { name: 'Ets gameplay', type: 'red', weeklyMin: 4, weeklyMax: 6, uploadGapDays: 2, uploadGapLabel: '1 day gap', contentLabel: 'videos' },
-            { name: 'Ets shorts', type: 'red', weeklyMin: 7, weeklyMax: 7, uploadGapDays: 1, uploadGapLabel: 'Next day', contentLabel: 'videos' },
-            { name: 'Gta Gameplay', type: 'red', weeklyMin: 7, weeklyMax: 7, uploadGapDays: 1, uploadGapLabel: 'Next day', contentLabel: 'videos' },
-            { name: 'Pes pk', type: 'red', weeklyMin: 7, weeklyMax: 7, uploadGapDays: 1, uploadGapLabel: 'Next day', contentLabel: 'videos' },
-            { name: 'Fifa pk', type: 'red', weeklyMin: 7, weeklyMax: 7, uploadGapDays: 1, uploadGapLabel: 'Next day', contentLabel: 'videos' }
+            { name: 'Zack gaming', type: 'red', weeklyMin: 2, weeklyMax: 2, uploadGapDays: 1, uploadGapLabel: 'Next day', contentLabel: 'videos' },
+            { name: 'Ets gameplay', type: 'red', weeklyMin: 4, weeklyMax: 4, uploadGapDays: 2, uploadGapLabel: '1 day gap', contentLabel: 'videos' },
+            { name: 'Ets shorts', type: 'red', weeklyMin: 0, weeklyMax: 4, flexible: true, uploadGapDays: 1, uploadGapLabel: 'Flexible sessions (+)', contentLabel: 'sessions' },
+            { name: 'Gta Gameplay', type: 'red', weeklyMin: 14, weeklyMax: 14, uploadGapDays: 1, uploadGapLabel: 'Next day', contentLabel: 'videos' },
+            { name: 'Pes pk', type: 'red', weeklyMin: 8, weeklyMax: 8, uploadGapDays: 1, uploadGapLabel: 'Next day', contentLabel: 'videos' },
+            { name: 'Fifa pk', type: 'red', weeklyMin: 8, weeklyMax: 8, uploadGapDays: 1, uploadGapLabel: 'Next day', contentLabel: 'videos' }
         ];
 
         const DEFAULT_PERIODS_WORKING = [
@@ -955,6 +955,7 @@
         let channelUploadTimes = {};
         // Per-video production status, separate from the uploaded-video marks.
         let channelMadeProgress = [];
+        let weeklyProductionCounts = {};
         let weekStartTimestamp = null;
         let clockInterval = null;
         let currentTheme = 'dark';
@@ -962,8 +963,7 @@
         const DAY_PLAN = {
             1: [
                 { channel: 'Zack football', count: 1 },
-                { channel: 'Narrator', count: 2 },
-                { channel: 'Zack gaming', count: 1 },
+                { channel: 'Narrator', count: 1 },
                 { channel: 'Ets gameplay', count: 2 },
                 { channel: 'Ets shorts', extra: true }
             ],
@@ -973,15 +973,19 @@
                 { channel: 'Fifa pk', count: 4 }
             ],
             3: [
-                { channel: 'Zack football', count: 2 },
+                { channel: 'Zack football', count: 1 },
                 { channel: 'Narrator', count: 1 },
                 { channel: 'Pes pk', count: 4 },
-                { channel: 'Ets shorts', extra: true },
+                { channel: 'Ets shorts', extra: true }
+            ],
+            4: [
+                { channel: 'Zack football', count: 1 },
+                { channel: 'Narrator', count: 1 },
                 { channel: 'Zack gaming', count: 2 }
             ]
         };
         let cycleAnchorDate = null;
-        let cycleProgress = { 1: {}, 2: {}, 3: {} };
+        let cycleProgress = { 1: {}, 2: {}, 3: {}, 4: {} };
         let selectedCycleDay = 1;
         let lastDetectedCycleDay = null;
 
@@ -996,12 +1000,13 @@
                 progress: channelProgress,
                 uploadTimes: channelUploadTimes,
                 madeProgress: channelMadeProgress,
+                weeklyProductionCounts: weeklyProductionCounts,
                 channels: CHANNELS,
                 periodsWorking: PERIODS_WORKING,
                 periodsNotWorking: PERIODS_NOT_WORKING,
                 isWorkingDay: isWorkingDay,
                 theme: currentTheme,
-                channelDataVersion: 4,
+                channelDataVersion: 5,
                 cycleAnchorDate: cycleAnchorDate,
                 cycleProgress: cycleProgress
             };
@@ -1022,7 +1027,7 @@
                     });
 
                     // Use the newest channel table as the source of truth while retaining matching weekly progress.
-                    CHANNELS = parsed.channelDataVersion === 4 && savedChannels.length
+                    CHANNELS = parsed.channelDataVersion === 5 && savedChannels.length
                         ? savedChannels
                         : JSON.parse(JSON.stringify(DEFAULT_CHANNELS));
                     channelProgress = CHANNELS.map(ch => {
@@ -1039,6 +1044,8 @@
                     });
                     const legacyApprovals = parsed.nextProjectApprovals && typeof parsed.nextProjectApprovals === 'object'
                         ? parsed.nextProjectApprovals : {};
+                    weeklyProductionCounts = parsed.weeklyProductionCounts && typeof parsed.weeklyProductionCounts === 'object' ? parsed.weeklyProductionCounts : {};
+                    CHANNELS.forEach(ch => { weeklyProductionCounts[ch.name] = Math.max(0, Number(weeklyProductionCounts[ch.name]) || 0); });
                     channelMadeProgress = CHANNELS.map((ch, channelIndex) => {
                         const previous = savedMadeByName.get(ch.name);
                         const made = Array.isArray(previous) ? previous.slice(0, ch.weeklyMax).map(Boolean) : [];
@@ -1081,9 +1088,16 @@
 
                     cycleAnchorDate = parsed.cycleAnchorDate || getLocalDateKey(new Date());
                     cycleProgress = parsed.cycleProgress && typeof parsed.cycleProgress === 'object'
-                        ? parsed.cycleProgress : { 1: {}, 2: {}, 3: {} };
+                        ? parsed.cycleProgress : { 1: {}, 2: {}, 3: {}, 4: {} };
+                    if (!parsed.weeklyProductionCounts) {
+                        weeklyProductionCounts = {};
+                        Object.values(cycleProgress).forEach(dayState => Object.entries(dayState || {}).forEach(([channelName, value]) => {
+                            const count = Array.isArray(value) ? value.filter(Boolean).length : Math.max(0, Number(value) || 0);
+                            weeklyProductionCounts[channelName] = (weeklyProductionCounts[channelName] || 0) + count;
+                        }));
+                    }
                     selectedCycleDay = getCurrentCycleDay();
-                    [1, 2, 3].forEach(day => {
+                    [1, 2, 3, 4].forEach(day => {
                         if (!cycleProgress[day] || typeof cycleProgress[day] !== 'object') cycleProgress[day] = {};
                     });
 
@@ -1101,7 +1115,7 @@
             PERIODS_NOT_WORKING = JSON.parse(JSON.stringify(DEFAULT_PERIODS_NOT_WORKING));
             isWorkingDay = true;
             cycleAnchorDate = getLocalDateKey(new Date());
-            cycleProgress = { 1: {}, 2: {}, 3: {} };
+            cycleProgress = { 1: {}, 2: {}, 3: {}, 4: {} };
             selectedCycleDay = 1;
             initFreshProgress();
             applyTheme('dark');
@@ -1112,6 +1126,7 @@
             channelProgress = CHANNELS.map(ch => new Array(ch.weeklyMax).fill(false));
             channelUploadTimes = {};
             channelMadeProgress = CHANNELS.map(ch => new Array(ch.weeklyMax).fill(false));
+            weeklyProductionCounts = {};
             CHANNELS.forEach(ch => { channelUploadTimes[ch.name] = new Array(ch.weeklyMax).fill(null); });
             weekStartTimestamp = Date.now();
             saveAllToStorage();
@@ -1167,6 +1182,7 @@
                 weekStartTimestamp += Math.floor(elapsed / WEEK_DURATION_MS) * WEEK_DURATION_MS;
                 channelProgress = CHANNELS.map(ch => new Array(ch.weeklyMax).fill(false));
                 channelMadeProgress = CHANNELS.map(ch => new Array(ch.weeklyMax).fill(false));
+                weeklyProductionCounts = {};
                 channelUploadTimes = {};
                 CHANNELS.forEach(ch => { channelUploadTimes[ch.name] = new Array(ch.weeklyMax).fill(null); });
                 saveAllToStorage();
@@ -1203,20 +1219,40 @@
             let elapsedDays = dateKeyToUtcDay(todayKey) - dateKeyToUtcDay(cycleAnchorDate);
             if (elapsedDays < 0) {
                 cycleAnchorDate = todayKey;
-                cycleProgress = { 1: {}, 2: {}, 3: {} };
+                cycleProgress = { 1: {}, 2: {}, 3: {}, 4: {} };
                 elapsedDays = 0;
                 saveAllToStorage();
             }
-            if (elapsedDays >= 3) {
-                const completedCycles = Math.floor(elapsedDays / 3);
+            if (elapsedDays >= 4) {
+                const completedCycles = Math.floor(elapsedDays / 4);
                 const anchorDate = new Date(`${cycleAnchorDate}T12:00:00`);
-                anchorDate.setDate(anchorDate.getDate() + completedCycles * 3);
+                anchorDate.setDate(anchorDate.getDate() + completedCycles * 4);
                 cycleAnchorDate = getLocalDateKey(anchorDate);
-                cycleProgress = { 1: {}, 2: {}, 3: {} };
+                cycleProgress = { 1: {}, 2: {}, 3: {}, 4: {} };
                 elapsedDays = dateKeyToUtcDay(todayKey) - dateKeyToUtcDay(cycleAnchorDate);
                 saveAllToStorage();
             }
-            return elapsedDays + 1;
+            return (elapsedDays % 4) + 1;
+        }
+
+
+        function setWeeklyProducedCount(channelName, count) {
+            const channelIndex = CHANNELS.findIndex(ch => ch.name === channelName);
+            if (channelIndex < 0) return;
+            const channel = CHANNELS[channelIndex];
+            const safeCount = Math.max(0, Math.floor(Number(count) || 0));
+            weeklyProductionCounts[channelName] = safeCount;
+            const uploaded = channelProgress[channelIndex] || [];
+            const made = new Array(channel.weeklyMax).fill(false);
+            let remaining = safeCount;
+            for (let i = 0; i < channel.weeklyMax && remaining > 0; i++) {
+                if (!uploaded[i]) { made[i] = true; remaining--; }
+            }
+            channelMadeProgress[channelIndex] = made;
+        }
+
+        function addProductionToWeeklyEstimate(channelName, amount) {
+            setWeeklyProducedCount(channelName, (Number(weeklyProductionCounts[channelName]) || 0) + amount);
         }
 
         function renderProductionCycle() {
@@ -1233,9 +1269,9 @@
             const progressFill = document.getElementById('cycleProgressFill');
             if (!tabs || !list) return;
 
-            if (![1, 2, 3].includes(selectedCycleDay)) selectedCycleDay = currentDay;
+            if (![1, 2, 3, 4].includes(selectedCycleDay)) selectedCycleDay = currentDay;
             tabs.innerHTML = '';
-            [1, 2, 3].forEach(day => {
+            [1, 2, 3, 4].forEach(day => {
                 const button = document.createElement('button');
                 button.type = 'button';
                 button.className = `cycle-day-tab ${selectedCycleDay === day ? 'active' : ''} ${currentDay === day ? 'current' : ''}`;
@@ -1286,7 +1322,8 @@
                     minus.disabled = count === 0;
                     minus.addEventListener('click', () => {
                         cycleProgress[selectedCycleDay][task.channel] = Math.max(0, (Number(cycleProgress[selectedCycleDay][task.channel]) || 0) - 1);
-                        saveAllToStorage(); renderProductionCycle();
+                        addProductionToWeeklyEstimate(task.channel, -1);
+                        saveAllToStorage(); renderProductionCycle(); renderChannels(); updateNextProject();
                     });
                     const number = document.createElement('span');
                     number.className = 'cycle-extra-count'; number.textContent = count;
@@ -1294,7 +1331,8 @@
                     plus.type = 'button'; plus.textContent = '+'; plus.setAttribute('aria-label', `Add one ${task.channel} extra video`);
                     plus.addEventListener('click', () => {
                         cycleProgress[selectedCycleDay][task.channel] = (Number(cycleProgress[selectedCycleDay][task.channel]) || 0) + 1;
-                        saveAllToStorage(); renderProductionCycle();
+                        addProductionToWeeklyEstimate(task.channel, 1);
+                        saveAllToStorage(); renderProductionCycle(); renderChannels(); updateNextProject();
                     });
                     controls.append(minus, number, plus);
                     left.append(name, countLabel);
@@ -1317,10 +1355,12 @@
                             const currentMarks = Array.isArray(cycleProgress[selectedCycleDay][task.channel])
                                 ? cycleProgress[selectedCycleDay][task.channel].slice() : [];
                             while (currentMarks.length < task.count) currentMarks.push(false);
+                            const wasChecked = Boolean(currentMarks[i]);
                             currentMarks[i] = checkbox.checked;
                             cycleProgress[selectedCycleDay][task.channel] = currentMarks;
+                            if (wasChecked !== checkbox.checked) addProductionToWeeklyEstimate(task.channel, checkbox.checked ? 1 : -1);
                             saveAllToStorage();
-                            renderProductionCycle();
+                            renderProductionCycle(); renderChannels(); updateNextProject();
                         });
                         checks.appendChild(checkbox);
                     }
@@ -1333,10 +1373,16 @@
         }
 
         document.getElementById('resetCycleBtn').addEventListener('click', () => {
-            if (confirm('Clear all Day 1, Day 2 and Day 3 checklist marks for this cycle?')) {
-                cycleProgress = { 1: {}, 2: {}, 3: {} };
+            if (confirm('Clear all Day 1, Day 2, Day 3 and Day 4 checklist marks for this cycle? This will also remove those videos from this week’s estimate.')) {
+                Object.values(cycleProgress).forEach(dayState => {
+                    Object.entries(dayState || {}).forEach(([channelName, value]) => {
+                        const count = Array.isArray(value) ? value.filter(Boolean).length : Math.max(0, Number(value) || 0);
+                        if (count) addProductionToWeeklyEstimate(channelName, -count);
+                    });
+                });
+                cycleProgress = { 1: {}, 2: {}, 3: {}, 4: {} };
                 saveAllToStorage();
-                renderProductionCycle();
+                renderAll();
             }
         });
 
@@ -1363,9 +1409,9 @@
             CHANNELS.forEach((ch, idx) => {
                 const card = document.createElement('div');
                 card.className = `channel-card ${ch.type}`;
-                const completedCount = channelProgress[idx].filter(v => v).length;
-                const required = ch.weeklyMin || ch.weeklyTarget;
-                const target = ch.weeklyMax || ch.weeklyTarget;
+                const completedCount = Number(weeklyProductionCounts[ch.name]) || 0;
+                const required = Number(ch.weeklyMin ?? ch.weeklyTarget ?? 0);
+                const target = Number(ch.weeklyMax ?? ch.weeklyTarget ?? required);
                 const percent = required > 0 ? Math.min(100, Math.round((completedCount / required) * 100)) : 0;
                 const isComplete = completedCount >= required;
 
@@ -1379,7 +1425,9 @@
                 const info = document.createElement('div');
                 info.className = 'progress-info';
                 const contentLabel = ch.contentLabel || 'videos';
-                info.innerHTML = `<span>${completedCount}/${required} required${target > required ? ` · up to ${target}` : ''} ${contentLabel}</span><span>Gap: ${escapeHtml(ch.uploadGapLabel || 'Next day')}</span><span>${isComplete ? '✓ Complete' : percent + '%'}</span>`;
+                info.innerHTML = ch.flexible
+                    ? `<span>Flexible · ${completedCount}/${target} ${contentLabel} (+)</span><span>Optional extra</span><span>${target > 0 ? Math.min(100, Math.round(completedCount / target * 100)) + '%' : '—'}</span>`
+                    : `<span>${completedCount}/${required} required${target > required ? ` · up to ${target}` : ''} ${contentLabel}</span><span>Gap: ${escapeHtml(ch.uploadGapLabel || 'Next day')}</span><span>${isComplete ? '✓ Complete' : percent + '%'}</span>`;
 
                 const barBg = document.createElement('div');
                 barBg.className = 'progress-bar-bg';
@@ -1388,65 +1436,23 @@
                 barFill.style.width = percent + '%';
                 barBg.appendChild(barFill);
 
-                const btnGroup = document.createElement('div');
-                btnGroup.className = 'button-group';
-                for (let i = 0; i < target; i++) {
-                    const btn = document.createElement('button');
-                    btn.className = `vid-btn ${channelProgress[idx][i] ? 'completed' : ''} ${ch.type === 'red' && channelProgress[idx][i] ? 'red-completed' : ''}`;
-                    btn.textContent = i + 1;
-                    btn.dataset.channelIdx = idx;
-                    btn.dataset.videoIdx = i;
-                    btn.addEventListener('click', (e) => {
-                        const cidx = parseInt(e.currentTarget.dataset.channelIdx);
-                        const vidx = parseInt(e.currentTarget.dataset.videoIdx);
-                        channelProgress[cidx][vidx] = !channelProgress[cidx][vidx];
-                        const channelName = CHANNELS[cidx].name;
-                        if (!Array.isArray(channelUploadTimes[channelName])) {
-                            channelUploadTimes[channelName] = new Array(CHANNELS[cidx].weeklyMax).fill(null);
-                        }
-                        channelUploadTimes[channelName][vidx] = channelProgress[cidx][vidx] ? Date.now() : null;
-                        if (channelProgress[cidx][vidx]) {
-                            if (!Array.isArray(channelMadeProgress[cidx])) channelMadeProgress[cidx] = new Array(CHANNELS[cidx].weeklyMax).fill(false);
-                            channelMadeProgress[cidx][vidx] = true;
-                        }
-                        saveAllToStorage();
-                        renderChannels();
-                        updateOverallProgress();
-                        updateRecommendations();
-                        updateNextProject();
-                    });
-                    btnGroup.appendChild(btn);
-                }
-
-                const madeRow = document.createElement('div');
-                madeRow.className = 'made-row';
-                const madeLabel = document.createElement('span');
-                madeLabel.className = 'made-row-label';
-                madeLabel.textContent = 'VIDEOS MADE';
-                madeRow.appendChild(madeLabel);
-                for (let i = 0; i < target; i++) {
-                    const madeItem = document.createElement('label');
-                    madeItem.className = 'made-item';
-                    const madeCheckbox = document.createElement('input');
-                    madeCheckbox.type = 'checkbox';
-                    madeCheckbox.checked = Boolean(channelMadeProgress[idx] && channelMadeProgress[idx][i]);
-                    madeCheckbox.title = `Video ${i + 1} made for ${ch.name}`;
-                    madeCheckbox.setAttribute('aria-label', `Video ${i + 1} made for ${ch.name}`);
-                    madeCheckbox.addEventListener('change', () => {
-                        if (!Array.isArray(channelMadeProgress[idx])) channelMadeProgress[idx] = new Array(target).fill(false);
-                        channelMadeProgress[idx][i] = madeCheckbox.checked;
-                        saveAllToStorage();
-                        updateNextProject();
-                    });
-                    madeItem.appendChild(madeCheckbox);
-                    madeRow.appendChild(madeItem);
-                }
+                const estimateRow = document.createElement('div');
+                estimateRow.className = 'made-row';
+                const estimateLabel = document.createElement('span');
+                estimateLabel.className = 'made-row-label';
+                estimateLabel.textContent = 'LATEST WEEKLY ACHIEVEMENT ESTIMATE';
+                const estimateValue = document.createElement('strong');
+                estimateValue.textContent = ch.flexible
+                    ? `${Number(weeklyProductionCounts[ch.name]) || 0}/${target} flexible sessions (+)`
+                    : `${Math.min(target, Number(weeklyProductionCounts[ch.name]) || 0)}/${required} produced`;
+                estimateValue.style.fontSize = '0.82rem';
+                estimateValue.style.color = (Number(weeklyProductionCounts[ch.name]) || 0) >= required ? 'var(--accent-green)' : 'var(--text-muted)';
+                estimateRow.append(estimateLabel, estimateValue);
 
                 card.appendChild(header);
                 card.appendChild(info);
                 card.appendChild(barBg);
-                card.appendChild(btnGroup);
-                card.appendChild(madeRow);
+                card.appendChild(estimateRow);
                 grid.appendChild(card);
             });
         }
@@ -1455,9 +1461,9 @@
             let totalVideos = 0;
             let totalCompleted = 0;
             CHANNELS.forEach((ch, idx) => {
-                const required = ch.weeklyMin || ch.weeklyTarget;
+                const required = Number(ch.weeklyMin ?? ch.weeklyTarget ?? 0);
                 totalVideos += required;
-                totalCompleted += Math.min(required, channelProgress[idx].filter(v => v).length);
+                totalCompleted += Math.min(required, Number(weeklyProductionCounts[ch.name]) || 0);
             });
             const percent = totalVideos > 0 ? Math.round((totalCompleted / totalVideos) * 100) : 0;
             overallFill.style.width = percent + '%';
@@ -1478,7 +1484,8 @@
 
             CHANNELS.forEach((ch, idx) => {
                 const completedCount = channelProgress[idx].filter(Boolean).length;
-                const weeklyGoal = ch.weeklyMin || ch.weeklyTarget || 1;
+                const weeklyGoal = Number(ch.weeklyMin ?? ch.weeklyTarget ?? 0);
+                if (ch.flexible || weeklyGoal <= 0) return;
 
                 // Once the minimum weekly goal is reached, this channel leaves the recommendation pool.
                 if (completedCount >= weeklyGoal) return;
@@ -1538,16 +1545,16 @@
             const elapsedMs = weekStartTimestamp ? Math.max(0, now - weekStartTimestamp) : 0;
             const weekDay = Math.min(7, Math.floor(elapsedMs / (24 * 60 * 60 * 1000)) + 1);
 
-            // Uploaded videos count as made automatically, even if their small
-            // Videos Made checkbox was not checked separately.
+            // Cycle production marks are the primary source for made-video estimates;
+            // uploaded videos also count as made automatically.
             const channelStates = CHANNELS.map((ch, idx) => {
                 const uploaded = Array.isArray(channelProgress[idx]) ? channelProgress[idx] : [];
                 const made = Array.isArray(channelMadeProgress[idx]) ? channelMadeProgress[idx] : [];
-                const weeklyRequired = Math.max(1, Number(ch.weeklyMin || ch.weeklyTarget || 1));
-                const weeklyMaximum = Math.max(weeklyRequired, Number(ch.weeklyMax || ch.weeklyTarget || weeklyRequired));
+                const weeklyRequired = Math.max(0, Number(ch.weeklyMin ?? ch.weeklyTarget ?? 0));
+                const weeklyMaximum = Math.max(weeklyRequired, Number(ch.weeklyMax ?? ch.weeklyTarget ?? weeklyRequired));
                 const uploadedCount = uploaded.filter(Boolean).length;
-                const effectivelyMadeCount = uploaded.slice(0, weeklyRequired).reduce((count, isUploaded, videoIndex) =>
-                    count + (isUploaded || made[videoIndex] ? 1 : 0), 0);
+                const producedCount = Number(weeklyProductionCounts[ch.name]) || 0;
+                const effectivelyMadeCount = Math.min(weeklyMaximum, Math.max(producedCount, uploaded.filter(Boolean).length));
                 return { ch, idx, uploaded, made, weeklyRequired, weeklyMaximum, uploadedCount, effectivelyMadeCount };
             });
 
@@ -1655,7 +1662,7 @@
                 </div>
                 <div style="display:flex; align-items:center; flex-wrap:wrap; gap:0.8rem 1rem;">
                     <span class="recommendation-priority ${type}">${escapeHtml(top.timingLabel)} · ${type} · #${top.index + 1} in table</span>
-                    <span class="recommendation-empty">${escapeHtml(productionStatus)} · Week day ${weekDay} of 7. Mark it in the smaller “Videos Made” boxes when production is complete.</span>
+                    <span class="recommendation-empty">${escapeHtml(productionStatus)} · Week day ${weekDay} of 7. Complete the production-cycle checklist to update this estimate automatically.</span>
                 </div>
             `;
         }
@@ -1857,8 +1864,8 @@
                         <option value="red" ${ch.type === 'red' ? 'selected' : ''}>Red</option>
                     </select>
                 </td>
-                <td><input type="number" min="1" max="30" data-field="weeklyMin" value="${ch.weeklyMin || ch.weeklyTarget || 1}"></td>
-                <td><input type="number" min="1" max="30" data-field="weeklyMax" value="${ch.weeklyMax || ch.weeklyTarget || 1}"></td>
+                <td><input type="number" min="0" max="30" data-field="weeklyMin" value="${ch.weeklyMin ?? ch.weeklyTarget ?? 1}"></td>
+                <td><input type="number" min="0" max="30" data-field="weeklyMax" value="${ch.weeklyMax ?? ch.weeklyTarget ?? 1}"></td>
                 <td><button class="btn remove-channel-btn" type="button" style="padding:0.35rem 0.7rem; color:var(--accent-red);">Remove</button></td>
             `;
             settingsChannelRows.appendChild(tr);
@@ -1882,8 +1889,10 @@
             settingsChannelRows.querySelectorAll('tr').forEach((tr) => {
                 const name = tr.querySelector('input[data-field="name"]').value.trim();
                 const type = tr.querySelector('select[data-field="type"]').value;
-                const weeklyMin = parseInt(tr.querySelector('input[data-field="weeklyMin"]').value) || 1;
-                const weeklyMax = parseInt(tr.querySelector('input[data-field="weeklyMax"]').value) || weeklyMin;
+                const weeklyMinRaw = tr.querySelector('input[data-field="weeklyMin"]').value;
+                const weeklyMaxRaw = tr.querySelector('input[data-field="weeklyMax"]').value;
+                const weeklyMin = weeklyMinRaw === '' ? 0 : Math.max(0, parseInt(weeklyMinRaw, 10) || 0);
+                const weeklyMax = weeklyMaxRaw === '' ? weeklyMin : Math.max(0, parseInt(weeklyMaxRaw, 10) || 0);
                 if (weeklyMax < weeklyMin) {
                     alert('Maximum videos must be equal to or greater than the minimum for ' + name + '.');
                     invalidChannelTarget = true;
