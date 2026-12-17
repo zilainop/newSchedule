@@ -305,9 +305,11 @@
         .channel-card.green {
             border-left-color: var(--accent-green);
         }
-        .channel-card.red {
-            border-left-color: var(--accent-red);
-        }
+        .channel-card.red { border-left-color: var(--accent-red); }
+        .channel-card.yellow { border-left-color: var(--accent-yellow); }
+        .progress-fill.yellow-progress { background: linear-gradient(90deg, #c99a12, #facc15); }
+        .channel-card.yellow { border-left-color: var(--accent-yellow); }
+        .progress-fill.yellow-progress { background: linear-gradient(90deg, #c99a12, #facc15); }
         .channel-header {
             display: flex;
             justify-content: space-between;
@@ -714,6 +716,7 @@
         }
         .cycle-heading h2 { margin: 0; font-size: 1.15rem; }
         .cycle-subtitle { color: var(--text-muted); font-size: 0.82rem; margin-top: 0.3rem; }
+        .cycle-reset-note { margin: .35rem 0 1rem; color: var(--text-muted); font-size: .88rem; line-height: 1.55; }
         .cycle-day-tabs { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1rem; }
         .cycle-day-tab {
             border: 1px solid var(--border-main);
@@ -846,8 +849,14 @@
     <section class="production-cycle" id="productionCycle">
         <div class="cycle-heading">
             <div>
-                <h2>🔁 3-Round Production Cycle</h2>
-                <div class="cycle-subtitle">Repeat Round 1 → Round 2 → Round 3 until March 31, 2027. No daily upload target or deadline pressure: finish each channel task, then move to the next.</div>
+                <h2>🔁 4-Day Production Cycle</h2>
+                <p class="cycle-reset-note">Each day starts automatically at 12:00 AM local time. The schedule moves to the next day whether or not the previous day’s targets were completed. Daily checklist progress resets when that day begins again; weekly production totals remain recorded.</p>
+                <div class="cycle-subtitle">Repeat Day 1 → Day 2 → Day 3 → Day 4. Days 1–3 cover green/yellow channels; Day 4 is reserved for red channels. Record flexible quantities, then finish each task to unlock the next.</div>
+                <div class="cycle-subtitle" style="margin-top:0.65rem; line-height:1.7;">
+                    <strong style="color:#4ade80;">GREEN</strong> · Working days 2am–7am · Non-working days 2am–4pm<br>
+                    <strong style="color:#facc15;">YELLOW</strong> · Working days 5pm–7pm · Non-working days 4pm–7pm<br>
+                    <strong style="color:#f87171;">RED</strong> · Day 4 only, 2am–7pm · No all-day availability
+                </div>
             </div>
             <button class="cycle-reset" id="resetCycleBtn" type="button">Reset cycle progress</button>
         </div>
@@ -863,7 +872,7 @@
     <div class="channels-grid" id="channelsGrid"></div>
 
     <div class="overall-card">
-        <div class="overall-label">📊 OVERALL weekly progress</div>
+        <div class="overall-label">📊 OVERALL CHANNEL PRODUCTION</div>
         <div class="overall-progress-container">
             <div class="overall-bar-bg">
                 <div class="overall-fill" id="overallFill"></div>
@@ -893,7 +902,7 @@
         <div class="settings-section">
             <h3>Working day schedule</h3>
             <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:0.8rem;">
-                Green: 12am–7am, Yellow: 5pm–9pm. Other times = idle (black).
+                Green: 2am–7am; Yellow: 5pm–7pm. Day 4 is red-only, 2am–7pm.
             </p>
             <table class="settings-table">
                 <thead>
@@ -906,7 +915,7 @@
         <div class="settings-section">
             <h3>Non-working day schedule</h3>
             <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:0.8rem;">
-                Green: 12am–3pm, Red: 3pm–7:30pm. Other times = idle (black).
+                Green: 2am–4pm; Yellow: 4pm–7pm. Day 4 is red-only, 2am–7pm.
             </p>
             <table class="settings-table">
                 <thead>
@@ -926,22 +935,24 @@
 <script>
     (function() {
         const DEFAULT_CHANNELS = [
-            { name: 'Zack football', type: 'green', weeklyMin: 4, weeklyMax: 4, uploadGapDays: 1, uploadGapLabel: 'Round-based', contentLabel: 'videos' },
-            { name: 'Ets gameplay', type: 'red', weeklyMin: 2, weeklyMax: 2, uploadGapDays: 1, uploadGapLabel: 'Round-based', contentLabel: 'videos' },
-            { name: 'Ets shorts', type: 'red', weeklyMin: 8, weeklyMax: 8, uploadGapDays: 1, uploadGapLabel: 'Round-based', contentLabel: 'videos' },
-            { name: 'Pes pk', type: 'red', weeklyMin: 16, weeklyMax: 16, uploadGapDays: 1, uploadGapLabel: 'Round-based', contentLabel: 'videos' },
-            { name: 'Fifa pk', type: 'red', weeklyMin: 16, weeklyMax: 16, uploadGapDays: 1, uploadGapLabel: 'Round-based', contentLabel: 'videos' },
-            { name: 'Amando', type: 'green', weeklyMin: 1, weeklyMax: 1, uploadGapDays: 1, uploadGapLabel: 'Round-based', contentLabel: 'videos' }
+            { name: 'Zackfootball', type: 'green', weeklyMin: 3, weeklyMax: 21, uploadGapDays: 1, uploadGapLabel: '4-day cycle', contentLabel: 'videos' },
+            { name: 'Zackfootball news', type: 'green', weeklyMin: 3, weeklyMax: 30, uploadGapDays: 1, uploadGapLabel: '4-day cycle · flexible', contentLabel: 'videos' },
+            { name: 'Amando', type: 'yellow', weeklyMin: 1, weeklyMax: 14, uploadGapDays: 1, uploadGapLabel: '4-day cycle · flexible', contentLabel: 'videos' },
+            { name: 'ETS long', type: 'yellow', weeklyMin: 2, weeklyMax: 14, uploadGapDays: 1, uploadGapLabel: '4-day cycle', contentLabel: 'videos' },
+            { name: 'Ets Shorts', type: 'yellow', weeklyMin: 4, weeklyMax: 21, uploadGapDays: 1, uploadGapLabel: '4-day cycle · 2–3 each task', contentLabel: 'videos' },
+            { name: 'Pes l pk', type: 'red', weeklyMin: 0, weeklyMax: 30, uploadGapDays: 1, uploadGapLabel: 'Red-only day · 4-day batch', contentLabel: 'videos' },
+            { name: 'Fifa pk', type: 'red', weeklyMin: 0, weeklyMax: 30, uploadGapDays: 1, uploadGapLabel: 'Red-only day · 4-day batch', contentLabel: 'videos' },
+            { name: 'Efootball pk', type: 'red', weeklyMin: 0, weeklyMax: 30, uploadGapDays: 1, uploadGapLabel: 'Red-only day · 4-day batch', contentLabel: 'videos' }
         ];
 
         const DEFAULT_PERIODS_WORKING = [
-            { start: 0, end: 7, color: '#2f9e5a', label: 'GREEN · 12am–7am' },
-            { start: 17, end: 21, color: '#eab308', label: 'YELLOW · 5pm–9pm' }
+            { start: 2, end: 7, color: '#2f9e5a', label: 'GREEN · 2am–7am' },
+            { start: 17, end: 19, color: '#eab308', label: 'YELLOW · 5pm–7pm' }
         ];
 
         const DEFAULT_PERIODS_NOT_WORKING = [
-            { start: 0, end: 15, color: '#2f9e5a', label: 'GREEN · 12am–3pm' },
-            { start: 15, end: 19.5, color: '#d64a4a', label: 'RED · 3pm–7:30pm' }
+            { start: 2, end: 16, color: '#2f9e5a', label: 'GREEN · 2am–4pm' },
+            { start: 16, end: 19, color: '#eab308', label: 'YELLOW · 4pm–7pm' }
         ];
 
         let CHANNELS = [];
@@ -959,30 +970,39 @@
 
         const DAY_PLAN = {
             1: [
-                { channel: 'Zack football', count: 2 },
-                { channel: 'Ets gameplay', count: 1, label: 'ETS long' },
-                { channel: 'Ets shorts', count: 4 },
-                { channel: 'Pes pk', count: 8 },
-                { channel: 'Fifa pk', count: 8 }
+                { channel: 'Zackfootball', count: 1 },
+                { channel: 'Zackfootball news', extra: true, minCount: 1, label: 'Zackfootball news · 1 or more' },
+                { channel: 'ETS long', count: 1 },
+                { channel: 'Ets Shorts', extra: true, minCount: 2, maxCount: 3, label: 'Ets Shorts · 2 or 3' }
             ],
             2: [
-                { channel: 'Zack football', count: 2 },
-                { channel: 'Ets gameplay', count: 1, label: 'ETS long' },
-                { channel: 'Ets shorts', count: 4 },
-                { channel: 'Pes pk', count: 8 },
-                { channel: 'Fifa pk', count: 8 }
+                { channel: 'Zackfootball', count: 1 },
+                { channel: 'Zackfootball news', extra: true, minCount: 1, label: 'Zackfootball news · 1 or more' },
+                { channel: 'Amando', extra: true, minCount: 1, maxCount: 2, label: 'Amando · 1 or 2' }
             ],
             3: [
-                { channel: 'Amando', count: 1 }
+                { channel: 'Zackfootball', count: 1 },
+                { channel: 'Zackfootball news', extra: true, minCount: 1, label: 'Zackfootball news · 1 or more' },
+                { channel: 'ETS long', count: 1 },
+                { channel: 'Ets Shorts', extra: true, minCount: 2, maxCount: 3, label: 'Ets Shorts · 2 or 3' }
+            ],
+            4: [
+                { channel: 'Fifa pk', extra: true, minCount: 1, label: 'Fifa pk · 4 days’ worth' },
+                { channel: 'Pes l pk', extra: true, minCount: 1, label: 'Pes l pk · 4 days’ worth' },
+                { channel: 'Efootball pk', extra: true, minCount: 1, label: 'Efootball pk · 4 days’ worth' }
             ]
         };
         let cycleAnchorDate = null;
-        let cycleProgress = { 1: {}, 2: {}, 3: {} };
+        let cycleProgress = { 1: {}, 2: {}, 3: {}, 4: {} };
+        let cycleFinished = { 1: {}, 2: {}, 3: {}, 4: {} };
         let selectedCycleDay = 1;
         let lastDetectedCycleDay = null;
+        let lastDetectedDateKey = null;
+        let cycleDayDateKeys = { 1: null, 2: null, 3: null, 4: null };
 
 
         function getActivePeriods() {
+            if (selectedCycleDay === 4) return [{ start: 2, end: 19, color: '#d64a4a', label: 'RED-ONLY DAY · 2am–7pm' }];
             return isWorkingDay ? PERIODS_WORKING : PERIODS_NOT_WORKING;
         }
 
@@ -998,16 +1018,18 @@
                 periodsNotWorking: PERIODS_NOT_WORKING,
                 isWorkingDay: isWorkingDay,
                 theme: currentTheme,
-                channelDataVersion: 7,
+                channelDataVersion: 9,
                 cycleAnchorDate: cycleAnchorDate,
+                cycleDayDateKeys: cycleDayDateKeys,
                 cycleProgress: cycleProgress,
+                cycleFinished: cycleFinished,
                 selectedCycleDay: selectedCycleDay
             };
-            localStorage.setItem('channelTrackerData_v7', JSON.stringify(data));
+            localStorage.setItem('channelTrackerData_v9', JSON.stringify(data));
         }
 
         function loadAllFromStorage() {
-            const stored = localStorage.getItem('channelTrackerData_v7');
+            const stored = localStorage.getItem('channelTrackerData_v9') || localStorage.getItem('channelTrackerData_v8');
             if (stored) {
                 try {
                     const parsed = JSON.parse(stored);
@@ -1020,7 +1042,7 @@
                     });
 
                     // Use the newest channel table as the source of truth while retaining matching weekly progress.
-                    CHANNELS = parsed.channelDataVersion === 6 && savedChannels.length
+                    CHANNELS = (parsed.channelDataVersion === 8 || parsed.channelDataVersion === 9) && savedChannels.length
                         ? savedChannels
                         : JSON.parse(JSON.stringify(DEFAULT_CHANNELS));
                     channelProgress = CHANNELS.map(ch => {
@@ -1066,22 +1088,15 @@
                         ? parsed.periodsWorking : JSON.parse(JSON.stringify(DEFAULT_PERIODS_WORKING));
                     PERIODS_NOT_WORKING = (parsed.periodsNotWorking && Array.isArray(parsed.periodsNotWorking))
                         ? parsed.periodsNotWorking : JSON.parse(JSON.stringify(DEFAULT_PERIODS_NOT_WORKING));
-                    // Migrate the previous default yellow window (1pm–7:30pm) to the
-                    // updated schedule (3pm–7:30pm), without overwriting other custom periods.
-                    PERIODS_NOT_WORKING = PERIODS_NOT_WORKING.map(period =>
-                        period.start === 13 && period.end === 19.5 &&
-                        String(period.label || '').includes('YELLOW')
-                            ? { ...period, start: 15, color: '#d64a4a', label: 'RED · 3pm–7:30pm' }
-                            : period.start === 15 && period.end === 19.5
-                                ? { ...period, color: '#d64a4a', label: 'RED · 3pm–7:30pm' }
-                                : period
-                    );
                     isWorkingDay = parsed.isWorkingDay !== undefined ? parsed.isWorkingDay : true;
                     weekStartTimestamp = Number(parsed.weekStart) || Date.now();
 
                     cycleAnchorDate = parsed.cycleAnchorDate || getLocalDateKey(new Date());
+                    cycleDayDateKeys = parsed.cycleDayDateKeys && typeof parsed.cycleDayDateKeys === 'object'
+                        ? parsed.cycleDayDateKeys : { 1: null, 2: null, 3: null, 4: null };
                     cycleProgress = parsed.cycleProgress && typeof parsed.cycleProgress === 'object'
-                        ? parsed.cycleProgress : { 1: {}, 2: {}, 3: {} };
+                        ? parsed.cycleProgress : { 1: {}, 2: {}, 3: {}, 4: {} };
+                    cycleFinished = parsed.cycleFinished && typeof parsed.cycleFinished === 'object' ? parsed.cycleFinished : { 1: {}, 2: {}, 3: {}, 4: {} };
                     if (!parsed.weeklyProductionCounts) {
                         weeklyProductionCounts = {};
                         Object.values(cycleProgress).forEach(dayState => Object.entries(dayState || {}).forEach(([channelName, value]) => {
@@ -1089,9 +1104,11 @@
                             weeklyProductionCounts[channelName] = (weeklyProductionCounts[channelName] || 0) + count;
                         }));
                     }
-                    selectedCycleDay = Math.min(3, Math.max(1, Number(parsed.selectedCycleDay) || 1));
-                    [1, 2, 3].forEach(day => {
+                    selectedCycleDay = Math.min(4, Math.max(1, Number(parsed.selectedCycleDay) || 1));
+                    [1, 2, 3, 4].forEach(day => {
                         if (!cycleProgress[day] || typeof cycleProgress[day] !== 'object') cycleProgress[day] = {};
+                        if (!cycleFinished[day] || typeof cycleFinished[day] !== 'object') cycleFinished[day] = {};
+                        if (!(day in cycleDayDateKeys)) cycleDayDateKeys[day] = null;
                     });
 
                     currentTheme = parsed.theme || 'dark';
@@ -1108,7 +1125,9 @@
             PERIODS_NOT_WORKING = JSON.parse(JSON.stringify(DEFAULT_PERIODS_NOT_WORKING));
             isWorkingDay = true;
             cycleAnchorDate = getLocalDateKey(new Date());
-            cycleProgress = { 1: {}, 2: {}, 3: {} };
+            cycleDayDateKeys = { 1: null, 2: null, 3: null, 4: null };
+            cycleProgress = { 1: {}, 2: {}, 3: {}, 4: {} };
+            cycleFinished = { 1: {}, 2: {}, 3: {}, 4: {} };
             selectedCycleDay = 1;
             initFreshProgress();
             applyTheme('dark');
@@ -1189,8 +1208,9 @@
             updateWeekDayIndicator();
             updateRecommendations();
             updateNextProject();
+            const dateChanged = syncCalendarCycle();
             const activeCycleDay = getCurrentCycleDay();
-            if (activeCycleDay !== lastDetectedCycleDay) renderProductionCycle();
+            if (dateChanged || activeCycleDay !== lastDetectedCycleDay) renderProductionCycle();
         }, 1000);
 
 
@@ -1207,7 +1227,29 @@
         }
 
         function getCurrentCycleDay() {
-            return Math.min(3, Math.max(1, Number(selectedCycleDay) || 1));
+            const today = getLocalDateKey(new Date());
+            if (!cycleAnchorDate) cycleAnchorDate = today;
+            const elapsedDays = Math.max(0, dateKeyToUtcDay(today) - dateKeyToUtcDay(cycleAnchorDate));
+            return (elapsedDays % 4) + 1;
+        }
+
+        // Calendar-based cycle: each new local date advances the day at 12:00 AM,
+        // regardless of whether yesterday's tasks were completed.
+        function syncCalendarCycle() {
+            const today = getLocalDateKey(new Date());
+            const currentDay = getCurrentCycleDay();
+            if (lastDetectedDateKey !== today) {
+                selectedCycleDay = currentDay;
+                if (cycleDayDateKeys[currentDay] !== today) {
+                    cycleProgress[currentDay] = {};
+                    cycleFinished[currentDay] = {};
+                    cycleDayDateKeys[currentDay] = today;
+                }
+                lastDetectedDateKey = today;
+                saveAllToStorage();
+                return true;
+            }
+            return false;
         }
 
 
@@ -1230,33 +1272,8 @@
             setWeeklyProducedCount(channelName, (Number(weeklyProductionCounts[channelName]) || 0) + amount);
         }
 
-        function isRoundComplete(roundNumber) {
-            return (DAY_PLAN[roundNumber] || []).every(task => {
-                const value = (cycleProgress[roundNumber] || {})[task.channel];
-                if (task.extra) return (Number(value) || 0) >= 1;
-                return Array.isArray(value) && value.slice(0, task.count).filter(Boolean).length === task.count;
-            });
-        }
-
-        function advanceRoundIfComplete() {
-            if (!isRoundComplete(selectedCycleDay)) return false;
-            if (selectedCycleDay < 3) {
-                selectedCycleDay += 1;
-            } else {
-                cycleProgress = { 1: {}, 2: {}, 3: {} };
-                selectedCycleDay = 1;
-            }
-            saveAllToStorage();
-            return true;
-        }
-
         function renderProductionCycle() {
             const currentDay = getCurrentCycleDay();
-            if (lastDetectedCycleDay === null) lastDetectedCycleDay = currentDay;
-            else if (currentDay !== lastDetectedCycleDay) {
-                if (selectedCycleDay === lastDetectedCycleDay) selectedCycleDay = currentDay;
-                lastDetectedCycleDay = currentDay;
-            }
             const tabs = document.getElementById('cycleDayTabs');
             const list = document.getElementById('cycleTaskList');
             const title = document.getElementById('cycleDayTitle');
@@ -1264,38 +1281,44 @@
             const progressFill = document.getElementById('cycleProgressFill');
             if (!tabs || !list) return;
 
-            if (![1, 2, 3].includes(selectedCycleDay)) selectedCycleDay = currentDay;
+            if (![1, 2, 3, 4].includes(selectedCycleDay)) selectedCycleDay = 1;
             tabs.innerHTML = '';
-            [1, 2, 3].forEach(day => {
+            [1, 2, 3, 4].forEach(day => {
                 const button = document.createElement('button');
                 button.type = 'button';
                 button.className = `cycle-day-tab ${selectedCycleDay === day ? 'active' : ''} ${currentDay === day ? 'current' : ''}`;
-                button.textContent = `Round ${day}`;
+                button.textContent = `Day ${day}${day === 4 ? ' · RED ONLY' : ''}`;
                 button.addEventListener('click', () => {
                     selectedCycleDay = day;
                     saveAllToStorage();
                     renderProductionCycle();
+                    drawPeriodArcs();
+                    renderLegend();
                 });
                 tabs.appendChild(button);
             });
 
             const tasks = DAY_PLAN[selectedCycleDay] || [];
             const dayState = cycleProgress[selectedCycleDay] || {};
+            const finishedState = cycleFinished[selectedCycleDay] || {};
             let completed = 0;
             let total = 0;
             tasks.forEach(task => {
                 if (task.extra) {
+                    const minimum = Number(task.minCount) || 1;
                     const count = Math.max(0, Number(dayState[task.channel]) || 0);
-                    completed += count;
+                    total += minimum;
+                    completed += Math.min(minimum, count);
                 } else {
                     const marks = Array.isArray(dayState[task.channel]) ? dayState[task.channel] : [];
                     completed += marks.slice(0, task.count).filter(Boolean).length;
                     total += task.count;
                 }
             });
-            title.textContent = `Round ${selectedCycleDay} tasks${selectedCycleDay === currentDay ? ' · Current round' : ''}`;
-            progressText.textContent = `${completed} completed${total ? ` / ${total} planned` : ' · extra videos'}`;
-            progressFill.style.width = (total ? Math.min(100, Math.round((completed / total) * 100)) : (completed ? 100 : 0)) + '%';
+            title.textContent = `Day ${selectedCycleDay} tasks${selectedCycleDay === currentDay ? ' · Current day' : ''}`;
+            const finishedTasks = tasks.filter(task => Boolean(finishedState[task.channel]) || (!task.extra && Array.isArray(dayState[task.channel]) && dayState[task.channel].slice(0, task.count).every(Boolean))).length;
+            progressText.textContent = `${finishedTasks}/${tasks.length} tasks finished · ${completed}/${total} minimum videos recorded`;
+            progressFill.style.width = (total ? Math.min(100, Math.round((completed / total) * 100)) : 0) + '%';
 
             list.innerHTML = '';
             let previousTasksComplete = true;
@@ -1311,12 +1334,16 @@
 
                 if (task.extra) {
                     const count = Math.max(0, Number(dayState[task.channel]) || 0);
-                    countLabel.textContent = `${count} extra video${count === 1 ? '' : 's'} made`;
+                    const isFinished = Boolean(finishedState[task.channel]);
+                    const minimum = Number(task.minCount) || 1;
+                    const maximum = Number(task.maxCount) || 999;
+                    countLabel.textContent = `${count} video${count === 1 ? '' : 's'} recorded · minimum ${minimum}${task.maxCount ? ` · maximum ${maximum}` : ' · flexible amount'}`;
                     const controls = document.createElement('div');
                     controls.className = 'cycle-extra-controls';
                     const minus = document.createElement('button');
-                    minus.type = 'button'; minus.textContent = '−'; minus.setAttribute('aria-label', `Remove one ${task.channel} extra video`);
-                    minus.disabled = count === 0;
+                    minus.type = 'button'; minus.textContent = '−';
+                    minus.disabled = !previousTasksComplete || count === 0 || isFinished;
+                    minus.setAttribute('aria-label', `Remove one ${task.channel} video`);
                     minus.addEventListener('click', () => {
                         cycleProgress[selectedCycleDay][task.channel] = Math.max(0, (Number(cycleProgress[selectedCycleDay][task.channel]) || 0) - 1);
                         addProductionToWeeklyEstimate(task.channel, -1);
@@ -1325,16 +1352,28 @@
                     const number = document.createElement('span');
                     number.className = 'cycle-extra-count'; number.textContent = count;
                     const plus = document.createElement('button');
-                    plus.type = 'button'; plus.textContent = '+'; plus.setAttribute('aria-label', `Add one ${task.channel} extra video`);
+                    plus.type = 'button'; plus.textContent = '+';
+                    plus.disabled = !previousTasksComplete || isFinished || count >= maximum;
+                    plus.setAttribute('aria-label', `Add one ${task.channel} video`);
                     plus.addEventListener('click', () => {
                         cycleProgress[selectedCycleDay][task.channel] = (Number(cycleProgress[selectedCycleDay][task.channel]) || 0) + 1;
                         addProductionToWeeklyEstimate(task.channel, 1);
                         saveAllToStorage(); renderProductionCycle(); renderChannels(); updateNextProject();
                     });
-                    controls.append(minus, number, plus);
+                    const finish = document.createElement('button');
+                    finish.type = 'button'; finish.className = 'cycle-reset';
+                    finish.textContent = isFinished ? '✓ Finished' : 'Finish task';
+                    finish.disabled = !previousTasksComplete || (!isFinished && count < minimum);
+                    finish.addEventListener('click', () => {
+                        cycleFinished[selectedCycleDay][task.channel] = !Boolean(cycleFinished[selectedCycleDay][task.channel]);
+                        saveAllToStorage();
+                        renderProductionCycle(); renderChannels(); updateNextProject();
+                    });
+                    controls.append(minus, number, plus, finish);
                     left.append(name, countLabel);
                     card.append(left, controls);
-                    if (count > 0) card.classList.add('done');
+                    if (isFinished) card.classList.add('done');
+                    previousTasksComplete = previousTasksComplete && isFinished;
                 } else {
                     const marks = Array.isArray(dayState[task.channel]) ? dayState[task.channel] : [];
                     const doneCount = marks.slice(0, task.count).filter(Boolean).length;
@@ -1348,7 +1387,7 @@
                         checkbox.checked = Boolean(marks[i]);
                         checkbox.disabled = !previousTasksComplete || (i > 0 && !marks.slice(0, i).every(Boolean));
                         checkbox.title = `${task.channel} video ${i + 1}`;
-                        checkbox.setAttribute('aria-label', `${task.label || task.channel}, video ${i + 1}, Round ${selectedCycleDay}`);
+                        checkbox.setAttribute('aria-label', `${task.label || task.channel}, video ${i + 1}, Day ${selectedCycleDay}`);
                         checkbox.addEventListener('change', () => {
                             const currentMarks = Array.isArray(cycleProgress[selectedCycleDay][task.channel])
                                 ? cycleProgress[selectedCycleDay][task.channel].slice() : [];
@@ -1357,7 +1396,7 @@
                             currentMarks[i] = checkbox.checked;
                             cycleProgress[selectedCycleDay][task.channel] = currentMarks;
                             if (wasChecked !== checkbox.checked) addProductionToWeeklyEstimate(task.channel, checkbox.checked ? 1 : -1);
-                            if (!advanceRoundIfComplete()) saveAllToStorage();
+                            saveAllToStorage();
                             renderProductionCycle(); renderChannels(); updateNextProject();
                         });
                         checks.appendChild(checkbox);
@@ -1372,14 +1411,15 @@
         }
 
         document.getElementById('resetCycleBtn').addEventListener('click', () => {
-            if (confirm('Clear all Round 1, Round 2 and Round 3 checklist marks? This will also remove those videos from this week’s estimate.')) {
+            if (confirm('Clear all four production days? This will also remove recorded videos from this week’s estimate.')) {
                 Object.values(cycleProgress).forEach(dayState => {
                     Object.entries(dayState || {}).forEach(([channelName, value]) => {
                         const count = Array.isArray(value) ? value.filter(Boolean).length : Math.max(0, Number(value) || 0);
                         if (count) addProductionToWeeklyEstimate(channelName, -count);
                     });
                 });
-                cycleProgress = { 1: {}, 2: {}, 3: {} };
+                cycleProgress = { 1: {}, 2: {}, 3: {}, 4: {} };
+                cycleFinished = { 1: {}, 2: {}, 3: {}, 4: {} };
                 saveAllToStorage();
                 renderAll();
             }
@@ -1418,7 +1458,7 @@
                 header.className = 'channel-header';
                 header.innerHTML = `
                     <span class="channel-name">${escapeHtml(ch.name)}</span>
-                    <span class="channel-type-badge" style="background:${ch.type === 'green' ? 'rgba(47,158,90,0.2)' : 'rgba(214,74,74,0.2)'}; color:${ch.type === 'green' ? '#4ade80' : '#f87171'};">${ch.type}</span>
+                    <span class="channel-type-badge" style="background:${ch.type === 'green' ? 'rgba(47,158,90,0.2)' : ch.type === 'yellow' ? 'rgba(234,179,8,0.18)' : 'rgba(214,74,74,0.2)'}; color:${ch.type === 'green' ? '#4ade80' : ch.type === 'yellow' ? '#facc15' : '#f87171'};">${ch.type}</span>
                 `;
 
                 const info = document.createElement('div');
@@ -1431,7 +1471,7 @@
                 const barBg = document.createElement('div');
                 barBg.className = 'progress-bar-bg';
                 const barFill = document.createElement('div');
-                barFill.className = `progress-fill ${ch.type === 'red' ? 'red-progress' : ''}`;
+                barFill.className = `progress-fill ${ch.type === 'red' ? 'red-progress' : ch.type === 'yellow' ? 'yellow-progress' : ''}`;
                 barFill.style.width = percent + '%';
                 barBg.appendChild(barFill);
 
@@ -1439,7 +1479,7 @@
                 estimateRow.className = 'made-row';
                 const estimateLabel = document.createElement('span');
                 estimateLabel.className = 'made-row-label';
-                estimateLabel.textContent = 'LATEST WEEKLY ACHIEVEMENT ESTIMATE';
+                estimateLabel.textContent = 'PRODUCTION TOTAL TRACKER';
                 const estimateValue = document.createElement('strong');
                 estimateValue.textContent = ch.flexible
                     ? `${Number(weeklyProductionCounts[ch.name]) || 0}/${target} flexible sessions (+)`
@@ -1860,6 +1900,7 @@
                 <td>
                     <select data-field="type">
                         <option value="green" ${ch.type === 'green' ? 'selected' : ''}>Green</option>
+                        <option value="yellow" ${ch.type === 'yellow' ? 'selected' : ''}>Yellow</option>
                         <option value="red" ${ch.type === 'red' ? 'selected' : ''}>Red</option>
                     </select>
                 </td>
@@ -1998,6 +2039,7 @@
 
         // ==================== INIT ====================
         loadAllFromStorage();
+        syncCalendarCycle();
         renderAll();
         updateDateDisplay();
         setInterval(updateDateDisplay, 1000);
